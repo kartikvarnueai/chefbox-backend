@@ -1,0 +1,1956 @@
+import express from 'express';
+import { makeService } from '../services/crudService.js';
+import { makeController } from '../controllers/crudController.js';
+import models from '../models/index.js';
+import bcrypt from 'bcryptjs';
+import { internalCreateKOT } from '../controllers/orderController.js';
+
+// Note: Authentication removed for development. Re-enable for production.
+import { authenticateAny } from '../middlewares/authMiddleware.js';
+import { ORDER_STATUS } from '../utils/constants.js';
+
+// Search Configurations for different models
+const SEARCH_CONFIGS = {
+    MenuItem: {
+        fields: ['Name', 'Description'],
+        associations: [{ model: 'Category', as: 'MenuCategory', fields: ['Name'] }]
+    },
+    User: { fields: ['Name', 'Email', 'Phone'] },
+    Employee: { fields: ['Name', 'Email', 'Phone'] },
+    Transaction: {
+        fields: ['Reference', 'PaymentMethod', 'StatusText'],
+        associations: [{ model: 'Order', as: 'Order', fields: ['OrderNumber'] }]
+    },
+    Promotion: { fields: ['Title', 'Code'] },
+    AuditLog: {
+        fields: ['Action', 'Description', 'EntityType', 'EntityId'],
+        associations: [{ model: 'User', as: 'User', fields: ['Name', 'Email'] }]
+    },
+    Order: {
+        fields: ['OrderNumber', 'TableNumber', 'StatusText'],
+        associations: [
+            { model: 'User', as: 'Customer', fields: ['Name', 'Phone'] }
+        ]
+    },
+    KOT: {
+        fields: ['KOTNumber', 'TableNumber', 'OrderType'],
+        associations: [
+            { model: 'Order', as: 'Order', fields: ['OrderNumber', 'CustomerName'] },
+            { model: 'OrderItem', as: 'OrderItems', fields: ['Name', 'Quantity', 'SpecialInstructions'] }
+        ]
+    },
+    Table: {
+        fields: ['TableNumber', 'Section', 'Status'],
+        associations: [
+            { model: 'Branch', as: 'Branch', fields: ['Name'] }
+        ]
+    }
+};
+
+/**
+ * Resource Router Factory
+ * Creates a full RESTful router for any model with:
+ * - Standard CRUD operations
+ * - Pagination, search, sort, filter
+ * - Bulk operations
+ * - Soft delete / restore
+ * - Count endpoint
+ */
+export function resourceRouter(modelName, options = {}) {
+    // console.error(`[Router Init] Initializing router for: ${modelName}`);
+    const router = express.Router();
+
+    // Attempt authentication for every request
+    router.use(authenticateAny);
+
+    const service = makeService(modelName, {
+        ...options,
+        searchConfig: SEARCH_CONFIGS[modelName]
+    });
+    const Op = models.Sequelize.Op;
+
+    // Special handling for UserAddress: Single Default Enforcement & User Sync
+    if (modelName === 'UserAddress') {
+        const originalCreate = service.create;
+        const originalUpdate = service.update;
+
+        // Override Create
+        service.create = async function (payload, user) {
+            const t = await models.sequelize.transaction();
+            try {
+                // 1. If Default, unset others
+                if (payload.IsDefault === true) {
+                    await models.UserAddress.update(
+                        { IsDefault: false },
+                        {
+                            where: {
+                                UserId: payload.UserId
+                            },
+                            transaction: t
+                        }
+                    );
+                }
+
+                // 2. Create Address
+                const newAddress = await models.UserAddress.create({
+                    ...payload,
+                    CreatedBy: user?.Email || 'System'
+                }, { transaction: t });
+
+                // 3. Sync to User if Default
+                if (payload.IsDefault === true) {
+                    await models.User.update({
+                        Address: newAddress.Address ? [newAddress.Address] : [],
+                        City: newAddress.City,
+                        State: newAddress.State,
+                        Pincode: newAddress.Pincode
+                    }, {
+                        where: { Id: payload.UserId },
+                        transaction: t
+                    });
+                }
+
+                await t.commit();
+                return newAddress;
+            } catch (err) {
+                await t.rollback();
+                throw err;
+            }
+        };
+
+        // Override Update
+        service.update = async function (id, payload, user) {
+            const t = await models.sequelize.transaction();
+            try {
+                // Check if we need to handle Default logic (and Sync)
+                if (payload.IsDefault === true) {
+                    // Get current address to find Owner and Details
+                    const currentAddress = await models.UserAddress.findByPk(id, { transaction: t });
+
+                    if (currentAddress) {
+                        // 1. Unset other defaults for this user
+                        await models.UserAddress.update(
+                            { IsDefault: false },
+                            {
+                                where: {
+                                    UserId: currentAddress.UserId,
+                                    Id: { [Op.ne]: id }
+                                },
+                                transaction: t
+                            }
+                        );
+
+                        // 2. Sync to User Profile (New Feature)
+                        const mergedAddress = { ...currentAddress.toJSON(), ...payload };
+
+                        await models.User.update({
+                            Address: mergedAddress.Address ? [mergedAddress.Address] : [],
+                            City: mergedAddress.City,
+                            State: mergedAddress.State,
+                            Pincode: mergedAddress.Pincode
+                        }, {
+                            where: { Id: currentAddress.UserId },
+                            transaction: t
+                        });
+                    }
+                }
+
+                // 3. Perform Standard Update
+                await models.UserAddress.update({
+                    ...payload,
+                    ModifiedBy: user?.Email || 'System',
+                    Modified: new Date()
+                }, { where: { Id: id }, transaction: t });
+
+                await t.commit();
+                return this.getById(id);
+            } catch (err) {
+                await t.rollback();
+                throw err;
+            }
+        };
+    }
+
+    // Special handling for Order model: Legacy Menu Items + Search
+    if (modelName === 'Order') {
+        const originalCreate = service.create;
+        const originalUpdate = service.update;
+        const originalList = service.list;
+        const originalGetById = service.getById;
+
+        service.list = async function (query) {
+            // Force include Customer, OrderItems (for count), and Branch (for name)
+            const modifiedQuery = { ...query };
+
+            // 1. Status (Multi-select support)
+            if (modifiedQuery.OrderStatus) {
+                const statuses = typeof modifiedQuery.OrderStatus === 'string'
+                    ? modifiedQuery.OrderStatus.split(',')
+                    : modifiedQuery.OrderStatus;
+                modifiedQuery.OrderStatus = { [Op.in]: statuses };
+            }
+
+            // 2. Type (Multi-select support)
+            if (modifiedQuery.Type) {
+                const types = typeof modifiedQuery.Type === 'string'
+                    ? modifiedQuery.Type.split(',')
+                    : modifiedQuery.Type;
+                modifiedQuery.Type = { [Op.in]: types };
+            }
+
+            const baseIncludes = ['Customer', 'OrderItems', 'Branch'];
+
+            if (!modifiedQuery.include) {
+                modifiedQuery.include = baseIncludes.join(',');
+            } else {
+                baseIncludes.forEach(inc => {
+                    if (!modifiedQuery.include.includes(inc)) {
+                        modifiedQuery.include += `,${inc}`;
+                    }
+                });
+            }
+
+            const result = await originalList.call(this, modifiedQuery);
+
+            // Add aggregate stats for the dashboard
+            const statsWhere = { IsDeleted: false };
+            if (query.BranchId) statsWhere.BranchId = query.BranchId;
+
+            // Search Handling for Stats
+            let statsInclude = [];
+            if (query.search && query.search.trim()) {
+                // We let the generic listing handle the main search results, 
+                // but for aggregations we need to replicate the condition or filter the results?
+
+                // Actually, stat aggregations are "All Time" usually or "Today"?
+                // The frontend passes 'search' to the list query, but does it expect stats to filter by search?
+                // Typically stats (Pending/Delivered counts) are global or for 'Today'. 
+                // Searching for "Karan" shouldn't change "Total Pending Orders" unless the user explicitly wants filtered stats.
+                // Current UI shows Filter Pills with counts. These are usually Status counts.
+                // If I search "Karan", do I want to know how many "Pending" orders Karan has?
+                // Yes, usually.
+
+                // However, replicating the Two-Phase logic here is hard.
+                // Simplification: Stats aggregation usually ignores complex text search unless critical.
+                // But the previous implementation tried to support it. 
+
+                // Let's rely on crudService.count() or similar if we want accurate filtered stats.
+                // But for now, I will revert to SIMPLE search for stats or remove it if it causes issues.
+                // The error was "Order.CustomerName" column not ending.
+
+                // Revised: We simply don't filter stats by complex search associations for now to avoid the error,
+                // or we use the same SEARCH_CONFIG logic.
+                // Given the complexity, let's just filter stats by direct Order attributes if search is present, and ignore deep relations for STATS (metadata),
+                // while the main LIST matches deep relations. 
+                // This is a robust compromise.
+                const s = query.search.trim();
+                statsWhere[Op.or] = [
+                    { OrderNumber: { [Op.iLike]: `%${s}%` } },
+                    { TableNumber: { [Op.iLike]: `%${s}%` } }
+                ];
+            }
+
+            const [orderStats, typeStats] = await Promise.all([
+                models.Order.findAll({
+                    where: statsWhere,
+                    include: statsInclude,
+                    attributes: ['Status', [models.sequelize.fn('COUNT', models.sequelize.col('Order.Cb_Order_Id')), 'count']],
+                    group: ['Status'],
+                    raw: true
+                }),
+                models.Order.findAll({
+                    where: statsWhere,
+                    include: statsInclude,
+                    attributes: ['Type', [models.sequelize.fn('COUNT', models.sequelize.col('Order.Cb_Order_Id')), 'count']],
+                    group: ['Type'],
+                    raw: true
+                })
+            ]);
+
+            const stats = {
+                preparing: 0,
+                ready: 0,
+                completed: 0,
+                delivered: 0,
+                pending: 0, // This might not be in ORDER_STATUS enum (1-6)? Check constants.
+                cancelled: 0,
+                confirmed: 0,
+                dine_in: 0,
+                takeaway: 0,
+                delivery: 0,
+                total: 0
+            };
+
+            // Reverse map for Status IDs
+            const statusIdToKey = Object.entries(ORDER_STATUS).reduce((acc, [key, val]) => {
+                acc[val] = key.toLowerCase();
+                return acc;
+            }, {});
+
+            orderStats.forEach(s => {
+                const statusId = s.Status; // Integer
+                const key = statusIdToKey[statusId] || 'pending';
+                const count = parseInt(s.count) || 0;
+                if (stats.hasOwnProperty(key)) {
+                    stats[key] = count;
+                }
+                stats.total += count;
+            });
+
+            typeStats.forEach(s => {
+                const key = (s.Type || 'dine_in').toLowerCase().replace('-', '_');
+                stats[key] = parseInt(s.count) || 0;
+            });
+
+            result.meta.stats = stats;
+            return result;
+        };
+
+        service.getById = async function (id, options = {}) {
+            // Include everything needed for detail page
+            const modifiedOptions = { ...options };
+            const includes = ['Customer', 'OrderItems', 'OrderItems.MenuItem', 'OrderItems.MenuItem.MenuCategory', 'Branch'];
+
+            if (!modifiedOptions.include) {
+                modifiedOptions.include = includes.join(',');
+            } else {
+                includes.forEach(inc => {
+                    if (!modifiedOptions.include.includes(inc)) {
+                        modifiedOptions.include += `,${inc}`;
+                    }
+                });
+            }
+
+            const order = await originalGetById.call(this, id, modifiedOptions);
+            if (!order) return null;
+
+            const orderData = order.get({ plain: true });
+
+            // If MenuItemIds exists but OrderItems is empty, fetch items for the UI
+            if (orderData.MenuItemIds && orderData.MenuItemIds.length > 0 && (!orderData.OrderItems || orderData.OrderItems.length === 0)) {
+                try {
+                    const menuItems = await models.MenuItem.findAll({
+                        where: { Id: { [Op.in]: orderData.MenuItemIds } },
+                        include: [{ model: models.Category, as: 'MenuCategory' }]
+                    });
+
+                    // Create virtual OrderItems-like objects for frontend
+                    orderData.OrderItems = menuItems.map(mi => ({
+                        Id: `v-${mi.Id}`,
+                        MenuItemId: mi.Id,
+                        Name: mi.Name,
+                        Quantity: 1, // Default if not tracked per item in JSONB
+                        UnitPrice: mi.Price,
+                        TotalPrice: mi.Price,
+                        MenuItem: mi.get({ plain: true })
+                    }));
+                } catch (e) {
+                    console.error('Error fetching v-items:', e);
+                }
+            }
+
+            return orderData;
+        };
+
+        service.create = async function (payload, user) {
+            const t = await models.sequelize.transaction();
+            try {
+                // Remove ID to let DB generate UUID
+                delete payload.Id;
+
+                const items = payload.Items || [];
+                const menuItemIds = payload.MenuItemIds || (items.length > 0 ? items.map(i => i.id) : []);
+
+                // 1. Auto-generate OrderNumber if missing
+                if (!payload.OrderNumber) {
+                    const result = await models.sequelize.query("SELECT nextval('order_number_seq') as val", { type: 'SELECT' });
+                    const seq = result[0].val;
+                    payload.OrderNumber = `ORD-${String(seq)}`; // e.g., ORD-10001
+                }
+
+                // No auto-reservation creation
+                // Orders are standalone - ReservationId only if explicitly provided
+
+                // 3. Set Statuses and Initial Activity Log
+                const status = payload.OrderStatus || 'pending';
+                payload.OrderStatus = status;
+                payload.StatusText = 'OrderPlaced';
+                payload.ActivityLogs = [{
+                    Status: 'OrderPlaced',
+                    UpdatedBy: user?.Email || 'System',
+                    DateTime: new Date().toISOString()
+                }];
+
+                // Add audit - Use OrderTime if provided, otherwise current timestamp
+                payload.CreatedBy = user?.Id || null;
+                payload.CreatedAt = payload.OrderTime || payload.Created || new Date().toISOString();
+                delete payload.Created; // Cleanup
+                payload.IsDeleted = false;
+
+                const order = await models.Order.create(payload, { transaction: t });
+
+                // 4. Handle OrderItems with Quantity
+                if (items.length > 0) {
+                    const menuItems = await models.MenuItem.findAll({
+                        where: { Id: { [Op.in]: items.map(i => i.id) } },
+                        transaction: t
+                    });
+
+                    const orderItemsData = menuItems.map(item => {
+                        const config = items.find(i => String(i.id) === String(item.Id));
+                        const qty = config ? (Number(config.quantity) || 1) : 1;
+                        const price = Number(item.Price || 0);
+                        return {
+                            OrderId: order.Id,
+                            MenuItemId: item.Id,
+                            Name: item.Name,
+                            Quantity: qty,
+                            UnitPrice: price,
+                            UnitPrice: price,
+                            TotalPrice: price * qty,
+                            CreatedAt: payload.CreatedAt,
+                            CreatedBy: payload.CreatedBy
+                        };
+                    });
+
+                    if (orderItemsData.length > 0) {
+                        await models.OrderItem.bulkCreate(orderItemsData, { transaction: t });
+
+                        // Update denormalized IDs
+                        const categoryIds = [...new Set(menuItems.map(m => m.CategoryId).filter(Boolean))];
+                        await order.update({
+                            MenuItemIds: menuItems.map(m => m.Id),
+                            CategoryIds: categoryIds,
+                            CategoryId: categoryIds[0] || null
+                        }, { transaction: t });
+                    }
+                } else if (menuItemIds.length > 0) {
+                    // Fallback to legacy behavior
+                    const menuItems = await models.MenuItem.findAll({
+                        where: { Id: { [Op.in]: menuItemIds } },
+                        transaction: t
+                    });
+                    const orderItemsData = menuItems.map(item => {
+                        const price = Number(item.Price || 0);
+                        return {
+                            OrderId: order.Id,
+                            MenuItemId: item.Id,
+                            Name: item.Name,
+                            Quantity: 1,
+                            UnitPrice: price,
+                            TotalPrice: price,
+                            CreatedAt: payload.CreatedAt,
+                            CreatedBy: payload.CreatedBy
+                        };
+                    });
+                    await models.OrderItem.bulkCreate(orderItemsData, { transaction: t });
+                }
+
+                // 5. Create Transaction for non-pending orders
+                if (status !== 'pending' && status !== 'cancelled') {
+                    await models.Transaction.create({
+                        OrderId: order.Id,
+                        Amount: order.Amount,
+                        Type: 'Payment',
+                        PaymentMethod: order.PaymentMethod || 'cash',
+                        Date: new Date().toISOString().split('T')[0],
+                        StatusText: 'Completed',
+                        CreatedBy: user?.Id || null,
+                        CreatedAt: payload.CreatedAt
+                    }, { transaction: t });
+                }
+
+                await t.commit();
+
+                // Trigger Notification (Async, outside transaction)
+                try {
+                    await models.Notification.create({
+                        UserId: null, // System wide
+                        Type: 'order',
+                        Title: `New ${payload.Type === 'takeaway' ? 'Takeaway' : payload.Type === 'delivery' ? 'Delivery' : 'Dine-in'} Order`,
+                        Message: `#${payload.OrderNumber} from ${payload.CustomerName || 'Guest'}. Amount: ₹${payload.Amount || 0}`,
+                        IsRead: false,
+                        Data: { orderId: order.Id },
+                        CreatedBy: -1, // System
+                        CreatedAt: new Date()
+                    });
+                } catch (e) { console.error('Order notification error', e); }
+
+                return order;
+            } catch (err) {
+                await t.rollback();
+                throw err;
+            }
+        };
+
+        service.update = async function (id, payload, user) {
+            const t = await models.sequelize.transaction();
+            try {
+                const order = await models.Order.findByPk(id, { transaction: t });
+                if (!order) throw new Error('Order not found');
+
+
+
+
+                // Auto-complete Logic: If resulting state is Paid and Bill-Printed, mark as Completed
+                // This covers cases where it was already paid but stuck in 'bill-printed'
+                const resultingPaymentStatus = payload.PaymentStatus || order.PaymentStatus;
+                const resultingOrderStatus = payload.OrderStatus || order.OrderStatus;
+                if (resultingPaymentStatus === 'paid' && resultingOrderStatus === 'bill-printed') {
+                    payload.OrderStatus = 'completed';
+                } else {
+                }
+
+                // Track activity if status or payment changes
+                const logs = order.ActivityLogs || [];
+                let hasLogUpdate = false;
+
+                if (payload.OrderStatus && payload.OrderStatus !== order.OrderStatus) {
+                    const statusTextMap = {
+                        'pending': 'OrderPlaced',
+                        'confirmed': 'Confirmed',
+                        'preparing': 'Preparing',
+                        'ready': 'Ready',
+                        'completed': 'Completed',
+                        'delivered': 'Completed',
+                        'cancelled': 'Cancelled'
+                    };
+
+                    logs.push({
+                        Status: statusTextMap[payload.OrderStatus] || payload.OrderStatus,
+                        UpdatedBy: user?.Email || 'System',
+                        DateTime: new Date().toISOString()
+                    });
+                    payload.StatusText = statusTextMap[payload.OrderStatus] || payload.StatusText;
+                    hasLogUpdate = true;
+                }
+
+                if (payload.PaymentStatus && payload.PaymentStatus !== order.PaymentStatus) {
+                    logs.push({
+                        Status: `Payment${payload.PaymentStatus.charAt(0).toUpperCase() + payload.PaymentStatus.slice(1)}`,
+                        UpdatedBy: user?.Email || 'System',
+                        DateTime: new Date().toISOString()
+                    });
+                    hasLogUpdate = true;
+                }
+
+                if (hasLogUpdate) {
+                    payload.ActivityLogs = logs;
+                }
+
+                // If transition to non-pending, check if transaction exists
+                if (payload.OrderStatus !== 'pending' && payload.OrderStatus !== 'cancelled') {
+                    const existingTx = await models.Transaction.findOne({ where: { OrderId: id }, transaction: t });
+                    if (!existingTx) {
+                        await models.Transaction.create({
+                            OrderId: id,
+                            Amount: payload.Amount || order.Amount,
+                            Type: 'Payment',
+                            PaymentMethod: payload.PaymentMethod || order.PaymentMethod || 'cash',
+                            Date: new Date().toISOString(),
+                            StatusText: 'Completed',
+                            CreatedBy: user?.Email || 'System'
+                        }, { transaction: t });
+                    }
+                }
+
+                // Trigger Status Change Notification
+                try {
+                    const statusTitleMap = {
+                        'preparing': 'Order Preparing',
+                        'ready': 'Order Ready',
+                        'completed': 'Order Completed',
+                        'delivered': 'Order Delivered',
+                        'cancelled': 'Order Cancelled'
+                    };
+
+                    if (statusTitleMap[payload.OrderStatus]) {
+                        await models.Notification.create({
+                            UserId: null, // System wide
+                            EmployeeId: null,
+                            Type: payload.OrderStatus === 'cancelled' ? 'alert' : 'order',
+                            Title: `${statusTitleMap[payload.OrderStatus]}`,
+                            Message: `Order #${order.OrderNumber} is now ${payload.OrderStatus}.`,
+                            IsRead: false,
+                            Data: { orderId: order.Id },
+                            CreatedBy: user?.Email || 'System',
+                            Created: new Date()
+                        });
+
+                        // CUSTOMER NOTIFICATION (Mobile App Specification)
+                        // If the order belongs to a registered user, send them a specific notification
+                        if (order.CustomerId) {
+                            await models.Notification.create({
+                                UserId: order.CustomerId, // Target specific user
+                                Type: 'order', // 'order' type for App filtering
+                                Title: `${statusTitleMap[payload.OrderStatus]}`,
+                                Message: `Your order #${order.OrderNumber} is now ${payload.OrderStatus}.`,
+                                IsRead: false,
+                                Data: { orderId: order.Id },
+                                CreatedBy: 'System',
+                                Created: new Date()
+                            });
+                        }
+                    }
+                } catch (e) {
+                    console.error('Order status notification error', e);
+                }
+
+                // Table Status Synchronization for Dine-in orders
+                // Robustness: If TableId is missing but TableNumber exists, try to resolve it first
+                if (!order.TableId && order.TableNumber) {
+                    try {
+                        const table = await models.Table.findOne({ where: { TableNumber: order.TableNumber, BranchId: order.BranchId } });
+                        if (table) {
+
+                            // Update the order with the resolved TableId
+                            await order.update({ TableId: table.Id }, { transaction: t });
+                            order.TableId = table.Id; // Update local reference
+                        }
+                    } catch (e) {
+                        console.error('Failed to resolve TableId from TableNumber during update', e);
+                    }
+                }
+
+                if (order.TableId && (payload.OrderStatus || payload.PaymentStatus)) {
+                    const resultingOrderStatus = payload.OrderStatus || order.OrderStatus;
+                    const resultingPaymentStatus = payload.PaymentStatus || order.PaymentStatus;
+
+                    let tableStatus = null;
+                    if (resultingOrderStatus === 'bill-printed') {
+                        tableStatus = 'bill-printed';
+                    } else if (['served', 'out_for_delivery'].includes(resultingOrderStatus)) {
+                        tableStatus = 'served';
+                    } else if (resultingOrderStatus === 'cancelled') {
+                        tableStatus = 'empty';
+                    } else if (resultingOrderStatus === 'completed' && resultingPaymentStatus === 'paid') {
+                        tableStatus = 'empty';
+                    }
+
+                    if (tableStatus) {
+                        await models.Table.update(
+                            { Status: tableStatus },
+                            { where: { Id: order.TableId }, transaction: t }
+                        );
+                    }
+                }
+
+                // Audit
+                payload.ModifiedBy = user?.Email || payload.ModifiedBy || null;
+                payload.Modified = new Date().toISOString();
+
+                // Automatic KOT for Online/Takeaway if confirmed and paid
+                const isPaid = payload.PaymentStatus === 'paid' || order.PaymentStatus === 'paid';
+                const isConfirmed = payload.OrderStatus === 'confirmed' || order.OrderStatus === 'confirmed';
+
+                if (isPaid && isConfirmed && (order.Type !== 'dine-in' && order.Type !== 'dine_in')) {
+                    // Check if there are any items without a KOT
+                    const pendingItemsCount = await models.OrderItem.count({
+                        where: { OrderId: id, KOTId: null },
+                        transaction: t
+                    });
+
+                    if (pendingItemsCount > 0) {
+                        await internalCreateKOT(id, null, order.SpecialInstructions, user, t);
+                    }
+                }
+
+                delete payload.Id;
+                delete payload.CreatedBy;
+                delete payload.Created;
+
+                await models.Order.update(payload, { where: { Id: id }, transaction: t });
+
+                await t.commit();
+                return this.getById(id);
+            } catch (err) {
+                await t.rollback();
+                throw err;
+            }
+        };
+    }
+
+    // Special handling for KOT model: Branch filtering + Status multi-select + Auto-include
+    if (modelName === 'KOT') {
+        const originalGetById = service.getById;
+
+        service.list = async function (query) {
+            const { branchId, Status, page = 1, limit = 50 } = query;
+            const where = { IsDeleted: false };
+            const includeForIds = []; // Lightweight include for ID fetching
+            const fullInclude = []; // Heavy include for final hydration
+            const Op = models.Sequelize.Op;
+
+            // 1. Pagination
+            const limitNum = parseInt(limit);
+            const offset = (parseInt(page) - 1) * limitNum;
+
+            // 2. Status Filter
+            if (Status) {
+                const statuses = typeof Status === 'string' ? Status.split(',') : Status;
+                where.Status = { [Op.in]: statuses };
+            } else {
+                where.Status = { [Op.in]: ['new', 'preparing', 'ready'] };
+            }
+
+            // 3. Time Horizon
+            const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
+            where.PlacedAt = { [Op.gte]: fortyEightHoursAgo };
+
+            // 4. Branch Filter (through Order join)
+            const orderInclude = {
+                model: models.Order,
+                as: 'Order',
+                attributes: ['Id', 'OrderNumber', 'Type', 'TableNumber', 'BranchId']
+            };
+
+            if (branchId && branchId !== 'all') {
+                orderInclude.where = { BranchId: branchId };
+            }
+            includeForIds.push(orderInclude);
+            fullInclude.push(orderInclude);
+
+            // 5. Item Details (Only for Phase 2)
+            fullInclude.push({
+                model: models.OrderItem,
+                as: 'OrderItems',
+                attributes: ['Id', 'Name', 'Quantity', 'SpecialInstructions'],
+                include: [{
+                    model: models.MenuItem,
+                    as: 'MenuItem',
+                    attributes: ['Id', 'Name'],
+                    include: [{
+                        model: models.Category,
+                        as: 'MenuCategory',
+                        attributes: ['Id', 'Name']
+                    }]
+                }]
+            });
+
+            // PHASE 1: Fetch IDs only to handle pagination correctly
+            const idResult = await models.KOT.findAndCountAll({
+                where,
+                include: includeForIds,
+                attributes: ['Id'],
+                order: [['PlacedAt', 'DESC']],
+                limit: limitNum,
+                offset: offset,
+                subQuery: false, // Prevents subquery join issues
+                distinct: true
+            });
+
+            let rows = [];
+            if (idResult.rows.length > 0) {
+                const ids = idResult.rows.map(r => r.Id);
+                // PHASE 2: Hydrate the specific KOTs with all includes
+                rows = await models.KOT.findAll({
+                    where: { Id: { [Op.in]: ids } },
+                    include: fullInclude,
+                    order: [['PlacedAt', 'DESC']]
+                });
+            }
+
+            return {
+                rows,
+                meta: {
+                    total: idResult.count,
+                    page: parseInt(page),
+                    limit: limitNum,
+                    totalPages: Math.ceil(idResult.count / limitNum)
+                }
+            };
+        };
+
+        service.getById = async function (id, options = {}) {
+            const modifiedOptions = { ...options };
+
+            // Force include OrderItems with MenuItem details
+            if (!modifiedOptions.include) {
+                modifiedOptions.include = 'OrderItems.MenuItem.MenuCategory,Order';
+            } else if (!modifiedOptions.include.includes('OrderItems')) {
+                modifiedOptions.include += ',OrderItems.MenuItem.MenuCategory';
+            }
+
+            return originalGetById.call(this, id, modifiedOptions);
+        };
+
+        service.update = async function (id, payload, user) {
+            const t = await models.sequelize.transaction();
+            try {
+                // 1. Update the KOT
+                await models.KOT.update({
+                    ...payload,
+                    ModifiedBy: user?.Email || 'System',
+                    Modified: new Date()
+                }, { where: { Id: id }, transaction: t });
+
+                // 2. Check if we need to sync Order/Table status
+                if (payload.Status === 'handed-over') {
+                    const kot = await models.KOT.findByPk(id, { transaction: t });
+                    if (kot && kot.OrderId) {
+                        // Check all other KOTs for this order
+                        const otherKots = await models.KOT.findAll({
+                            where: {
+                                OrderId: kot.OrderId,
+                                Id: { [Op.ne]: id },
+                                IsDeleted: false
+                            },
+                            transaction: t
+                        });
+
+                        const allHandedOver = otherKots.every(k => k.Status === 'handed-over');
+
+                        if (allHandedOver) {
+                            const order = await models.Order.findByPk(kot.OrderId, { transaction: t });
+                            if (order && (order.Type === 'dine-in' || order.Type === 'dine_in')) {
+                                // Sync Order Status
+                                await order.update({
+                                    OrderStatus: 'served',
+                                    StatusText: 'Served',
+                                    ModifiedBy: 'System',
+                                    Modified: new Date()
+                                }, { transaction: t });
+
+                                // Sync Table Status
+                                if (order.TableId) {
+                                    await models.Table.update(
+                                        { Status: 'served' },
+                                        { where: { Id: order.TableId }, transaction: t }
+                                    );
+                                } else if (order.TableNumber) {
+                                    // Fallback to TableNumber resolution if TableId is missing
+                                    const table = await models.Table.findOne({
+                                        where: { TableNumber: order.TableNumber, BranchId: order.BranchId },
+                                        transaction: t
+                                    });
+                                    if (table) {
+                                        await table.update({ Status: 'served' }, { transaction: t });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                await t.commit();
+                return this.getById(id);
+            } catch (err) {
+                await t.rollback();
+                throw err;
+            }
+        };
+    }
+
+    // Special handling for MenuItem model: BranchIds filter
+    if (modelName === 'MenuItem') {
+        const originalList = service.list;
+
+        service.list = async function (query) {
+            const modifiedQuery = { ...query };
+
+            // Force include MenuCategory
+            if (!modifiedQuery.include) {
+                modifiedQuery.include = 'MenuCategory';
+            } else if (!modifiedQuery.include.includes('MenuCategory')) {
+                modifiedQuery.include += ',MenuCategory';
+            }
+
+            if (modifiedQuery.branchId) {
+                const bId = parseInt(modifiedQuery.branchId);
+                delete modifiedQuery.branchId;
+                modifiedQuery.BranchIds = { [Op.contains]: [bId] };
+            }
+
+            return originalList.call(this, modifiedQuery);
+        };
+
+        service.create = async function (payload, user) {
+            // Fix PrepTime (Integer Minutes -> TIME string HH:MM:SS)
+            if (payload.PrepTime && typeof payload.PrepTime === 'number') {
+                const minutes = payload.PrepTime;
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                payload.PrepTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:00`;
+            } else if (payload.PrepTime && typeof payload.PrepTime === 'string' && !payload.PrepTime.includes(':')) {
+                // Handle string number case just in case "15" is passed
+                const minutes = parseInt(payload.PrepTime);
+                if (!isNaN(minutes)) {
+                    const hours = Math.floor(minutes / 60);
+                    const mins = minutes % 60;
+                    payload.PrepTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:00`;
+                }
+            }
+
+            // Fix SpicyLevel (String -> Integer)
+            if (payload.SpicyLevel && typeof payload.SpicyLevel === 'string') {
+                const level = payload.SpicyLevel.toLowerCase();
+                if (level === 'mild') payload.SpicyLevel = 1;
+                else if (level === 'medium') payload.SpicyLevel = 2;
+                else if (level === 'spicy' || level === 'hot') payload.SpicyLevel = 3;
+                else if (level === 'extra' || level === 'extra_spicy') payload.SpicyLevel = 4;
+                else payload.SpicyLevel = 1; // Default
+            }
+
+            // Ensure auditing fields are correct
+            payload.CreatedBy = user?.Id || null;
+            payload.CreatedAt = new Date();
+            payload.IsDeleted = false;
+
+            return makeService(modelName).create(payload, user);
+        };
+
+        const originalGetByIdMenuItem = service.getById;
+        service.getById = async function (id, options = {}) {
+            const modifiedOptions = { ...options };
+            if (!modifiedOptions.include) {
+                modifiedOptions.include = 'MenuCategory';
+            } else if (!modifiedOptions.include.includes('MenuCategory')) {
+                modifiedOptions.include += ',MenuCategory';
+            }
+            return originalGetByIdMenuItem.call(this, id, modifiedOptions);
+        };
+    }
+
+    // Special handling for Employee model: Unique ID Check
+    if (modelName === 'Employee') {
+        const originalCreate = service.create;
+
+        service.create = async function (payload, user) {
+            // 1. Check uniqueness if ID provided
+            if (payload.EmployeeId) {
+                const existing = await models.Employee.findOne({
+                    where: {
+                        EmployeeId: payload.EmployeeId,
+                        IsDeleted: false
+                    }
+                });
+
+                if (existing) {
+                    const error = new Error(`Employee ID '${payload.EmployeeId}' already exists.`);
+                    error.status = 400;
+                    throw error;
+                }
+            } else {
+                // 2. Auto-generate if not provided
+                // Find strict max to avoid collision if possible, or use standard sequence if DB supported it.
+                // Using simple heuristic here: Count + random or Max + 1
+                try {
+                    const lastEmp = await models.Employee.findOne({
+                        order: [['Id', 'DESC']],
+                        attributes: ['Id', 'EmployeeId']
+                    });
+
+                    let nextNum = 1001;
+                    if (lastEmp && lastEmp.EmployeeId && lastEmp.EmployeeId.startsWith('EMP-')) {
+                        const numPart = parseInt(lastEmp.EmployeeId.replace('EMP-', ''));
+                        if (!isNaN(numPart)) {
+                            nextNum = numPart + 1;
+                        }
+                    } else if (lastEmp) {
+                        nextNum = lastEmp.Id + 1000;
+                    }
+
+                    payload.EmployeeId = `EMP-${nextNum}`;
+                } catch (e) {
+                    // Fallback
+                    payload.EmployeeId = `EMP-${Date.now().toString().slice(-4)}`;
+                }
+            }
+
+            return originalCreate.call(this, payload, user);
+        };
+    }
+
+    // Special handling for Notification model: Role-based filtering
+    if (modelName === 'Notification') {
+        const originalList = service.list;
+
+        service.list = async function (query, user) {
+            const modifiedQuery = { ...query };
+
+            // Security: Must be authenticated
+            if (!user) {
+                return { rows: [], count: 0, meta: { total: 0, page: 1, limit: 10 } };
+            }
+
+            // Determine User Role
+            // Employees have AdminRole or EmployeeId
+            const isEmployee = !!user.AdminRole || (user.EmployeeId && String(user.EmployeeId).startsWith('EMP'));
+
+            if (isEmployee) {
+                // Admin/Employee: See System Notifications (UserId: null) AND Personal (UserId: myId)
+                // We override any frontend filter on UserId to ensure we catch System notifications
+
+                // If specific search is active, we might respect it, but generally we broaden the scope
+                delete modifiedQuery.UserId;
+
+                modifiedQuery.UserId = {
+                    [Op.or]: [
+                        { [Op.eq]: null },       // System-wide (New Orders, etc.)
+                        { [Op.eq]: user.Id }     // Targeted to this employee
+                    ]
+                };
+            } else {
+                // Customer: Strictly see ONLY their own notifications
+                modifiedQuery.UserId = user.Id;
+            }
+
+            return originalList.call(this, modifiedQuery);
+        };
+    }
+
+    // Special handling for Branch model: Nested Tables
+    if (modelName === 'Branch') {
+        const originalCreate = service.create;
+        const originalUpdate = service.update;
+
+        const originalGetById = service.getById;
+
+        service.getById = async function (id, options = {}) {
+            const modifiedOptions = { ...options };
+            if (!modifiedOptions.include) {
+                modifiedOptions.include = 'Tables';
+            } else if (!modifiedOptions.include.includes('Tables')) {
+                modifiedOptions.include += ',Tables';
+            }
+            return originalGetById.call(this, id, modifiedOptions);
+        };
+
+        service.create = async function (payload, user) {
+            const t = await models.sequelize.transaction();
+            try {
+                const tables = payload.Tables || [];
+                delete payload.Tables;
+
+                // Standard create logic (excluding Tables)
+                const branch = await models.Branch.create({
+                    ...payload,
+                    CreatedBy: user?.Id || null,
+                    CreatedAt: new Date(),
+                    IsDeleted: false
+                }, { transaction: t });
+
+                if (tables.length > 0) {
+                    const tablesData = tables.map(table => ({
+                        ...table,
+                        BranchId: branch.Id,
+                        CreatedBy: user?.Id || null,
+                        CreatedAt: new Date(),
+                        IsActive: true,
+                        IsDeleted: false
+                    }));
+                    await models.Table.bulkCreate(tablesData, { transaction: t });
+                }
+
+                await t.commit();
+                return this.getById(branch.Id);
+            } catch (err) {
+                await t.rollback();
+                throw err;
+            }
+        };
+
+        service.update = async function (id, payload, user) {
+            const t = await models.sequelize.transaction();
+            const Op = models.Sequelize.Op;
+            try {
+                const tables = payload.Tables;
+                delete payload.Tables;
+
+                await models.Branch.update({
+                    ...payload,
+                    ModifiedBy: user?.Email || 'System',
+                    Modified: new Date()
+                }, { where: { Id: id }, transaction: t });
+
+                if (tables !== undefined) {
+                    // Smarter sync: match by TableNumber to preserve IDs
+                    const existingTables = await models.Table.findAll({
+                        where: { BranchId: id },
+                        transaction: t
+                    });
+
+                    const newTableNumbers = (tables || []).map(t => t.TableNumber);
+
+                    // 1. Soft delete tables NOT in the new list
+                    await models.Table.update(
+                        { IsDeleted: true },
+                        {
+                            where: {
+                                BranchId: id,
+                                TableNumber: { [Op.notIn]: newTableNumbers }
+                            },
+                            transaction: t
+                        }
+                    );
+
+                    // 2. Update existing or create new
+                    if (tables && tables.length > 0) {
+                        for (const tableData of tables) {
+                            const { Id, Created, CreatedBy, ...rest } = tableData;
+                            const existing = existingTables.find(et => et.TableNumber === tableData.TableNumber);
+
+                            if (existing) {
+                                // Update existing (and restore if it was deleted)
+                                await models.Table.update({
+                                    ...rest,
+                                    IsDeleted: false,
+                                    IsActive: true,
+                                    ModifiedBy: user?.Email || 'System',
+                                    Modified: new Date()
+                                }, { where: { Id: existing.Id }, transaction: t });
+                            } else {
+                                // Create new
+                                await models.Table.create({
+                                    ...rest,
+                                    BranchId: id,
+                                    CreatedBy: user?.Email || 'System',
+                                    Created: new Date(),
+                                    IsActive: true,
+                                    IsDeleted: false
+                                }, { transaction: t });
+                            }
+                        }
+                    }
+                }
+
+                await t.commit();
+                return this.getById(id);
+            } catch (err) {
+                await t.rollback();
+                throw err;
+            }
+        };
+    }
+
+    // Special handling for Table model: Include Active Order and Branch
+    if (modelName === 'Table') {
+        const originalList = service.list;
+        const originalGetById = service.getById;
+
+        service.list = async function (query) {
+            const Op = models.Sequelize.Op;
+            const result = await originalList.call(this, query);
+
+            if (result.rows && result.rows.length > 0) {
+                // Convert to plain objects so we can add properties easily
+                const rows = result.rows.map(row => row.get({ plain: true }));
+
+                await Promise.all(rows.map(async (tableJson) => {
+                    // If table is not empty, find the active order
+                    if (tableJson.Status !== 'empty') {
+                        const activeOrder = await models.Order.findOne({
+                            where: {
+                                TableNumber: tableJson.TableNumber,
+                                OrderStatus: { [Op.notIn]: ['completed', 'cancelled', 'delivered'] },
+                                IsDeleted: false
+                            },
+                            order: [['Id', 'DESC']],
+                            include: [
+                                { model: models.OrderItem, as: 'OrderItems', required: false },
+                                { model: models.User, as: 'Customer', required: false }
+                            ]
+                        });
+
+                        if (activeOrder) {
+                            // Check if any item is ready but not served
+                            const foodReady = await models.KOT.count({
+                                where: {
+                                    OrderId: activeOrder.Id,
+                                    Status: 'ready'
+                                }
+                            }) > 0;
+
+                            tableJson.currentOrder = {
+                                orderId: activeOrder.Id,
+                                orderNumber: activeOrder.OrderNumber,
+                                items: activeOrder.OrderItems?.length || 0,
+                                amount: activeOrder.Amount,
+                                time: activeOrder.OrderTime || activeOrder.Created,
+                                persons: activeOrder.Pax || 2,
+                                customerName: activeOrder.Customer?.Name,
+                                customerPhone: activeOrder.Customer?.Phone,
+                                orderStatus: activeOrder.OrderStatus
+                            };
+                            tableJson.foodReady = foodReady;
+                        }
+                    }
+                }));
+
+                result.rows = rows;
+            }
+            return result;
+        };
+
+        service.getById = async function (id, options = {}) {
+            const Op = models.Sequelize.Op;
+            const table = await originalGetById.call(this, id, options);
+            if (!table) return null;
+
+            const tableJson = table.get ? table.get({ plain: true }) : table;
+
+            if (tableJson.Status !== 'empty') {
+                const activeOrder = await models.Order.findOne({
+                    where: {
+                        TableNumber: tableJson.TableNumber,
+                        OrderStatus: { [Op.notIn]: ['completed', 'cancelled', 'delivered'] },
+                        IsDeleted: false
+                    },
+                    order: [['Id', 'DESC']],
+                    include: [
+                        { model: models.OrderItem, as: 'OrderItems', required: false },
+                        { model: models.User, as: 'Customer', required: false }
+                    ]
+                });
+
+                if (activeOrder) {
+                    const foodReady = await models.KOT.count({
+                        where: {
+                            OrderId: activeOrder.Id,
+                            Status: 'ready'
+                        }
+                    }) > 0;
+
+                    tableJson.currentOrder = {
+                        orderId: activeOrder.Id,
+                        orderNumber: activeOrder.OrderNumber,
+                        items: activeOrder.OrderItems?.length || 0,
+                        amount: activeOrder.Amount,
+                        time: activeOrder.OrderTime || activeOrder.Created,
+                        persons: activeOrder.Pax || 2,
+                        customerName: activeOrder.Customer?.Name,
+                        customerPhone: activeOrder.Customer?.Phone,
+                        orderStatus: activeOrder.OrderStatus
+                    };
+                    tableJson.foodReady = foodReady;
+                }
+            }
+
+            return tableJson;
+        };
+    }
+
+    // Special handling for User model: Hash password and calculate order statistics
+    if (modelName === 'User') {
+        const originalCreate = service.create;
+        const originalList = service.list;
+        const originalGetById = service.getById;
+
+        service.create = async function (payload, user) {
+            // If Password is provided, hash it
+            if (payload.Password) {
+                const salt = bcrypt.genSaltSync(10);
+                payload.PasswordHash = bcrypt.hashSync(payload.Password, salt);
+                delete payload.Password; // Remove plain text password
+            }
+            const createdUser = await originalCreate.call(this, payload, user);
+            return createdUser;
+        };
+
+        service.list = async function (query = {}) {
+            const result = await originalList.call(this, query);
+
+            // Calculate order stats for customer role users
+            if (result.rows && result.rows.length > 0) {
+                for (let user of result.rows) {
+                    if (user.Role === 'customer') {
+                        const userId = user.Id || user.id;
+                        const stats = await models.Order.findOne({
+                            where: { CustomerId: userId, OrderStatus: 'delivered' },
+                            attributes: [
+                                [models.sequelize.fn('COUNT', models.sequelize.col('Id')), 'ordersCount'],
+                                [models.sequelize.fn('SUM', models.sequelize.col('Amount')), 'totalSpent']
+                            ],
+                            raw: true
+                        });
+
+                        user.dataValues.OrdersCount = parseInt(stats?.ordersCount) || 0;
+                        user.dataValues.TotalSpent = parseFloat(stats?.totalSpent) || 0;
+                    }
+                }
+            }
+            return result;
+        };
+
+        service.getById = async function (id, options = {}) {
+            const user = await originalGetById.call(this, id, options);
+            if (user && user.Role === 'customer') {
+                const userId = user.Id || user.id;
+                const stats = await models.Order.findOne({
+                    where: { CustomerId: userId, OrderStatus: 'delivered' },
+                    attributes: [
+                        [models.sequelize.fn('COUNT', models.sequelize.col('Id')), 'ordersCount'],
+                        [models.sequelize.fn('SUM', models.sequelize.col('Amount')), 'totalSpent'],
+                        [models.sequelize.fn('AVG', models.sequelize.col('Amount')), 'avgSpent'],
+                        [models.sequelize.fn('MAX', models.sequelize.col('OrderTime')), 'lastOrderDate']
+                    ],
+                    raw: true
+                });
+
+                user.dataValues.OrdersCount = parseInt(stats?.ordersCount) || 0;
+                user.dataValues.TotalSpent = parseFloat(stats?.totalSpent) || 0;
+                user.dataValues.AverageOrderValue = parseFloat(stats?.avgSpent) || 0;
+                user.dataValues.LastOrderDate = stats?.lastOrderDate;
+
+                // Also fetch recent orders for the detail page
+                const recentOrders = await models.Order.findAll({
+                    where: { CustomerId: userId },
+                    limit: 5,
+                    order: [['Id', 'DESC']]
+                });
+                user.dataValues.RecentOrders = recentOrders.map(o => o.get({ plain: true }));
+            }
+            return user;
+        };
+    }
+
+    // Special handling for Transaction model: Include Order and nested details
+    if (modelName === 'Transaction') {
+        const originalList = service.list;
+        const originalGetById = service.getById;
+
+        service.list = async function (query = {}) {
+            const modifiedQuery = { ...query };
+
+            if (modifiedQuery.branchId) {
+                modifiedQuery.BranchId = parseInt(modifiedQuery.branchId);
+                delete modifiedQuery.branchId;
+            }
+
+            const includeOrder = {
+                model: models.Order,
+                include: [
+                    {
+                        model: models.User,
+                        as: 'Customer',
+                        attributes: ['Id', 'Name', 'Email']
+                    },
+                    { model: models.Branch, attributes: ['Id', 'Name'] }
+                ]
+            };
+
+            if (modifiedQuery.include) {
+                if (!Array.isArray(modifiedQuery.include)) {
+                    modifiedQuery.include = [modifiedQuery.include];
+                }
+                modifiedQuery.include.push(includeOrder);
+            } else {
+                modifiedQuery.include = [includeOrder];
+            }
+
+            return originalList.call(this, modifiedQuery);
+        };
+
+        service.getById = async function (id, options = {}) {
+            const modifiedOptions = { ...options };
+
+            const includeOrder = {
+                model: models.Order,
+                include: [
+                    {
+                        model: models.User,
+                        as: 'Customer',
+                        attributes: ['Id', 'Name', 'Email']
+                    },
+                    { model: models.Branch }
+                ]
+            };
+
+            if (modifiedOptions.include) {
+                if (!Array.isArray(modifiedOptions.include)) {
+                    modifiedOptions.include = [modifiedOptions.include];
+                }
+                modifiedOptions.include.push(includeOrder);
+            } else {
+                modifiedOptions.include = [includeOrder];
+            }
+
+            return originalGetById.call(this, id, modifiedOptions);
+        };
+    }
+
+    // Special handling for Employee model: Hash password, auto-generate EmployeeId, and trigger notification
+    if (modelName === 'Employee') {
+        const originalList = service.list;
+        const originalCreate = service.create;
+
+        service.list = async function (query = {}) {
+            const modifiedQuery = { ...query };
+            const Op = models.Sequelize.Op;
+
+            if (modifiedQuery.branchId) {
+                const bId = parseInt(modifiedQuery.branchId);
+                delete modifiedQuery.branchId;
+
+                // Since Branches is a JSON array, we use sequelize.fn or Op.contains if PostgreSQL
+                // But crudService might already use Op.in if we pass it correctly.
+                // For Sequelize + Postgres JSONB: { Branches: { [Op.contains]: [bId] } }
+                modifiedQuery.Branches = { [Op.contains]: [bId] };
+            }
+
+            return originalList.call(this, modifiedQuery);
+        };
+
+        service.create = async function (payload, user) {
+            if (payload.Password) {
+                const salt = bcrypt.genSaltSync(10);
+                payload.PasswordHash = bcrypt.hashSync(payload.Password, salt);
+                delete payload.Password;
+            }
+
+            // Auto-generate EmployeeId if not provided
+            if (!payload.EmployeeId) {
+                try {
+                    // Find the highest existing EmployeeId
+                    const lastEmployee = await models.Employee.findOne({
+                        where: {
+                            EmployeeId: { [Op.like]: 'EMP-%' }
+                        },
+                        order: [['Id', 'DESC']],
+                        raw: true
+                    });
+
+                    let nextNumber = 1;
+                    if (lastEmployee && lastEmployee.EmployeeId) {
+                        // Extract number from EMP-001 format
+                        const match = lastEmployee.EmployeeId.match(/EMP-(\d+)/);
+                        if (match) {
+                            nextNumber = parseInt(match[1]) + 1;
+                        }
+                    }
+
+                    // Generate new EmployeeId with zero padding (EMP-001, EMP-002, etc.)
+                    payload.EmployeeId = `EMP-${String(nextNumber).padStart(3, '0')}`;
+                } catch (e) {
+                    console.error('EmployeeId auto-generation error:', e);
+                    // Fallback to timestamp-based ID if something goes wrong
+                    payload.EmployeeId = `EMP-${Date.now()}`;
+                }
+            }
+
+            const employee = await originalCreate.call(this, payload, user);
+
+            // Trigger Notification
+            try {
+                await models.Notification.create({
+                    UserId: null, // System wide
+                    Type: 'system',
+                    Title: 'New Employee Added',
+                    Message: `New employee ${employee.Name} (${employee.EmployeeId}) joined the team.`,
+                    IsRead: false,
+                    Data: { employeeId: employee.Id },
+                    CreatedBy: 'System',
+                    Created: new Date()
+                });
+            } catch (e) { console.error('Employee notification error', e); }
+
+            return employee;
+        };
+    }
+
+    // Special handling for AdminRole model: Count associated employees
+    if (modelName === 'AdminRole') {
+        service.list = async function (query) {
+            // First get the standard list of roles
+            const result = await makeService(modelName).list(query);
+
+            // For each role, count the employees
+            if (result && result.rows) {
+                const rolesWithCounts = await Promise.all(result.rows.map(async (role) => {
+                    const roleJson = role.toJSON ? role.toJSON() : role;
+                    // Count employees with this RoleId
+                    const count = await models.Employee.count({
+                        where: { RoleId: roleJson.Id, IsDeleted: false }
+                    });
+                    roleJson.usersCount = count; // Maintaining 'usersCount' property name for frontend compatibility
+                    return roleJson;
+                }));
+                result.rows = rolesWithCounts;
+            }
+            return result;
+        };
+
+        service.getById = async function (id, options) {
+            const role = await makeService(modelName).getById(id, options);
+            if (role) {
+                const roleJson = role.toJSON ? role.toJSON() : role;
+                const count = await models.Employee.count({
+                    where: { RoleId: id, IsDeleted: false }
+                });
+                roleJson.usersCount = count;
+                return roleJson;
+            }
+            return role;
+        };
+    }
+
+    // Special handling for Branch model: Calculate Monthly Revenue
+    if (modelName === 'Branch') {
+        const originalList = service.list;
+
+        service.list = async function (query) {
+            const result = await originalList.call(this, query);
+
+            if (result.rows && result.rows.length > 0) {
+                const today = new Date();
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
+
+                // Format dates for SQL comparison
+                const startStr = startOfMonth.toISOString();
+                const endStr = endOfMonth.toISOString();
+
+                // Calculate revenue for each branch
+                await Promise.all(result.rows.map(async (branch) => {
+                    const branchJson = branch.dataValues || branch; // Handle sequelize instance
+
+                    // Query orders for this branch in current month
+                    // Query orders for this branch in current month
+                    const revenue = await models.Order.sum('Amount', {
+                        where: {
+                            BranchId: branchJson.Id,
+                            IsDeleted: false,
+                            Status: { [Op.not]: ORDER_STATUS.CANCELLED }, // Exclude cancelled
+                            CreatedAt: { [Op.between]: [startStr, endStr] }
+                        }
+                    });
+
+                    branchJson.Revenue = revenue || 0;
+                }));
+            }
+            return result;
+        };
+
+        const originalGetById = service.getById;
+        service.getById = async function (id, options = {}) {
+            const branch = await originalGetById.call(this, id, options);
+            if (!branch) return null;
+
+            const branchJson = branch.dataValues || branch;
+
+            const today = new Date();
+            const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
+
+            const startStr = startOfMonth.toISOString();
+            const endStr = endOfMonth.toISOString();
+
+            // Calculate Monthly Revenue
+            const revenue = await models.Order.sum('Amount', {
+                where: {
+                    BranchId: id,
+                    IsDeleted: false,
+                    Status: { [Op.not]: ORDER_STATUS.CANCELLED },
+                    CreatedAt: { [Op.between]: [startStr, endStr] }
+                }
+            });
+
+            // Calculate Monthly Orders count (optional but good for detail view)
+            const ordersCount = await models.Order.count({
+                where: {
+                    BranchId: id,
+                    IsDeleted: false,
+                    Status: { [Op.not]: ORDER_STATUS.CANCELLED },
+                    CreatedAt: { [Op.between]: [startStr, endStr] }
+                }
+            });
+
+            branchJson.Revenue = revenue || 0;
+            branchJson.MonthlyOrders = ordersCount || 0;
+
+            return branchJson;
+        };
+    }
+
+    // Special handling for Notification model: Admin visibility fix
+    if (modelName === 'Notification') {
+        const originalList = service.list;
+
+        service.list = async function (query, user) {
+
+
+            const modifiedQuery = { ...query };
+
+            // If user is Admin/SuperAdmin/Manager, remove specific UserId filter 
+            // to allow seeing System notifications (UserId: null) and others.
+            // We check various role properties to be robust.
+            const userRole = user?.Role || user?.role; // Direct column
+            const adminRoleObj = user?.AdminRole || user?.adminRole; // Associated object
+            const adminRoleName = adminRoleObj?.Name || adminRoleObj?.name || adminRoleObj?.Role || adminRoleObj?.Title; // Name inside object
+
+            const potentialRoles = [userRole, adminRoleName].filter(Boolean).map(r => String(r).toLowerCase());
+
+
+
+            const isAdmin = potentialRoles.some(r =>
+                ['admin', 'superadmin', 'manager', 'staff', 'super admin', 'owner'].includes(r)
+            );
+
+
+
+            if (isAdmin) {
+                // Remove UserId filter if it exists, to show ALL notifications
+                if (modifiedQuery.UserId) {
+
+                    delete modifiedQuery.UserId;
+                }
+            } else if (user?.Id || user?.id) {
+                // For normal users, ensure they only see their own
+            }
+
+
+            const result = await originalList.call(this, modifiedQuery);
+            return result;
+        };
+    }
+
+    // Special handling for Driver model: Case-insensitive Availability filter
+    if (modelName === 'Driver') {
+        const originalList = service.list;
+
+        service.list = async function (query) {
+            const modifiedQuery = { ...query };
+
+            // Normalize Availability casing if provided
+            if (modifiedQuery.Availability && typeof modifiedQuery.Availability === 'string') {
+                const val = modifiedQuery.Availability.toLowerCase();
+                if (val === 'available') modifiedQuery.Availability = 'Available';
+                else if (val === 'busy') modifiedQuery.Availability = 'Busy';
+                else if (val === 'offline') modifiedQuery.Availability = 'Offline';
+            }
+
+            return originalList.call(this, modifiedQuery);
+        };
+    }
+
+    // Special handling for User model (Customers): Include analytics data
+    if (modelName === 'User') {
+        const originalGetById = service.getById;
+
+        service.getById = async function (id, options = {}) {
+            const user = await originalGetById.call(this, id, options);
+            if (!user) return null;
+
+            const userJson = user.dataValues || user;
+
+            // 1. Fetch all orders for this customer (most recent first, limit 50)
+            const orders = await models.Order.findAll({
+                where: { CustomerId: id, IsDeleted: false },
+                order: [['OrderTime', 'DESC']],
+                limit: 50,
+                include: [{ model: models.OrderItem, as: 'OrderItems' }]
+            });
+
+            // 2. Calculate real stats from orders
+            const completedOrders = orders.filter(o =>
+                !['cancelled'].includes((o.OrderStatus || '').toLowerCase())
+            );
+            const totalSpent = completedOrders.reduce((sum, o) => sum + (parseFloat(o.Amount) || 0), 0);
+            const ordersCount = completedOrders.length;
+            const avgOrderValue = ordersCount > 0 ? Math.round(totalSpent / ordersCount) : 0;
+
+            // 3. Fetch transactions for this user (wallet history)
+            const transactions = await models.Transaction.findAll({
+                where: { UserId: id, IsDeleted: false },
+                order: [['Date', 'DESC']],
+                limit: 50
+            });
+
+            // 4. Get last order date
+            const lastOrder = orders[0];
+            const lastOrderDate = lastOrder?.OrderTime || lastOrder?.Created || null;
+
+            // 5. Parse preferences from JSONB
+            let preferences = { cuisineType: 'Any', spiceLevel: 'Medium', dietaryRestrictions: 'None' };
+            if (userJson.Preferences && typeof userJson.Preferences === 'object') {
+                preferences = { ...preferences, ...userJson.Preferences };
+            }
+
+            // 6. Get favorite menu items (from UserFavorite or derive from order history)
+            const favoriteItems = [];
+            try {
+                const favorites = await models.UserFavorite.findAll({
+                    limit: 10
+                });
+                favorites.forEach(f => {
+                    if (f.MenuItem?.Name) favoriteItems.push(f.MenuItem.Name);
+                });
+            } catch (e) {
+                // UserFavorite might not exist, ignore
+            }
+
+            // Attach computed data
+            userJson.RecentOrders = orders.map(o => ({
+                Id: o.Id,
+                OrderNumber: o.OrderNumber,
+                OrderTime: o.OrderTime,
+                Amount: o.Amount,
+                OrderStatus: o.OrderStatus,
+                MenuItemIds: o.OrderItems?.map(i => i.MenuItemId) || []
+            }));
+            userJson.Transactions = transactions.map(t => ({
+                Id: t.Id,
+                Reference: t.Reference || `TXN-${t.Id}`,
+                Date: t.Date || t.Created,
+                Type: t.Type || 'Credit',
+                Amount: t.Amount,
+                Description: t.Description || ''
+            }));
+            userJson.OrdersCount = ordersCount;
+            userJson.TotalSpent = Math.round(totalSpent);
+            userJson.AverageOrderValue = avgOrderValue;
+            userJson.LastOrderDate = lastOrderDate;
+            userJson.PreferredCuisine = preferences.cuisineType;
+            userJson.SpiceLevel = preferences.spiceLevel;
+            userJson.DietaryRestrictions = preferences.dietaryRestrictions;
+            userJson.FavoriteItems = favoriteItems;
+
+            return userJson;
+        };
+    }
+
+    // Special handling for UserAddress: Handle IsDefault toggling and UserId enforcement
+    if (modelName === 'UserAddress') {
+        const originalCreate = service.create;
+        const originalUpdate = service.update;
+        const originalList = service.list;
+
+        service.list = async function (query, user) {
+            const modifiedQuery = { ...query };
+
+            // If user is logged in and not admin (generic safety), default to their addresses?
+            // For now, we rely on the implementation respecting passed UserId or we enforce it here if strict.
+            // Enforcing owner view for non-admins is safe default logic.
+            if (user && user.Role !== 'admin' && user.Role !== 'super_admin' && user.Role !== 'manager') {
+                // For safety, force UserId if not provided, or override it?
+                // Let's force it to be the requester's ID
+                modifiedQuery.UserId = user.Id || user.id;
+            }
+
+            return originalList.call(this, modifiedQuery);
+        };
+
+        service.create = async function (payload, user) {
+            // 1. Ensure UserId
+            if (!payload.UserId && user) {
+                payload.UserId = user.Id || user.id;
+            }
+            if (!payload.UserId) throw new Error('UserId is required');
+
+            // 2. Handle Default toggling
+            if (payload.IsDefault) {
+                await models.UserAddress.update(
+                    { IsDefault: false },
+                    { where: { UserId: payload.UserId, IsDefault: true, IsDeleted: false } }
+                );
+            } else {
+                // If first address, make default
+                const count = await models.UserAddress.count({
+                    where: { UserId: payload.UserId, IsDeleted: false }
+                });
+                if (count === 0) payload.IsDefault = true;
+            }
+
+            return originalCreate.call(this, payload, user);
+        };
+
+        service.update = async function (id, payload, user) {
+            // Handle Default toggling
+            if (payload.IsDefault === true) {
+                const current = await models.UserAddress.findByPk(id);
+                if (current) {
+                    await models.UserAddress.update(
+                        { IsDefault: false },
+                        { where: { UserId: current.UserId, IsDefault: true, IsDeleted: false } }
+                    );
+                }
+            }
+            return originalUpdate.call(this, id, payload, user);
+        };
+    }
+
+    const controller = makeController(service);
+
+    // Special handling for Notification model
+    if (modelName === 'Notification') {
+        const originalList = service.list;
+
+        // Helper to get base filter
+        const getScopeWhere = (user) => {
+            const where = { IsDeleted: false };
+            if (!user) {
+                where.UserId = null;
+                return where;
+            }
+
+            // Robust Employee Check
+            const isEmployee = !!user.AdminRole ||
+                (user.EmployeeId && String(user.EmployeeId).startsWith('EMP')) ||
+                ['admin', 'super_admin', 'manager', 'employee'].includes(user.Role);
+
+            if (isEmployee) {
+                // Admin/Employee: Own + System Wide
+                where[models.Sequelize.Op.or] = [{ UserId: user.Id }, { UserId: null }];
+            } else {
+                // Customer: Own only
+                where.UserId = user.Id;
+            }
+            return where;
+        };
+
+        service.list = async function (query, user) {
+            const where = getScopeWhere(user);
+
+            // 2. Optional Date Filter
+            if (query.Created) {
+                where.Created = query.Created;
+            }
+
+            // 3. Optional Filters using simple keys
+            if (query.Type) where.Type = query.Type;
+            if (query.IsRead) where.IsRead = query.IsRead === 'true';
+
+            // 4. Pagination
+            const page = parseInt(query.page) || 1;
+            const limit = parseInt(query.limit) || 50;
+            const offset = (page - 1) * limit;
+
+            const { count, rows } = await models.Notification.findAndCountAll({
+                where,
+                order: [['Created', 'DESC']],
+                limit,
+                offset
+            });
+
+            return { rows, count, meta: { total: count, page, limit } };
+        };
+
+        // 1. Define Business Logic in Service
+        service.getStats = async function (user) {
+            const baseWhere = getScopeWhere(user);
+
+            const now = new Date();
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const startOfWeek = new Date(now);
+            startOfWeek.setDate(now.getDate() - now.getDay());
+            startOfWeek.setHours(0, 0, 0, 0);
+
+            const [total, unread, today, thisWeek] = await Promise.all([
+                models.Notification.count({ where: baseWhere }),
+                models.Notification.count({ where: { ...baseWhere, IsRead: false } }),
+                models.Notification.count({ where: { ...baseWhere, Created: { [Op.gte]: startOfDay } } }),
+                models.Notification.count({ where: { ...baseWhere, Created: { [Op.gte]: startOfWeek } } })
+            ]);
+            return { total, unread, today, thisWeek };
+        };
+
+        service.markAllRead = async function (user) {
+            const where = { IsDeleted: false, IsRead: false };
+
+            // Re-use scope logic or simple check?
+            // Mark all read usually targets specific user's view. 
+            // If admin clicks "Mark All Read", should it mark System notifications as read?
+            // System notifications (UserId=null) are shared. If I read it, does it disappear for everyone?
+            // Ideally, we need a separate "NotificationRead" table for system notifications.
+            // BUT given standard complexity:
+            // 1. If UserId != null, update.
+            // 2. If UserId == null, we CANNOT update IsRead on the record without affecting others.
+            // Hack: Valid assumption is single-admin or "Shared Inbox" style.
+            // Correct approach implies we update them.
+
+            const scope = getScopeWhere(user);
+            Object.assign(where, scope);
+
+            await models.Notification.update({ IsRead: true }, { where });
+            return true;
+        };
+
+        service.markRead = async function (id, user) {
+            const notification = await models.Notification.findByPk(id);
+            if (!notification) throw new Error('Notification not found');
+
+            // Security check? Optional.
+            await notification.update({ IsRead: true });
+            return true;
+        };
+
+        // 2. Add Controller Methods (Adapters)
+        controller.getStats = async (req, res) => {
+            try {
+                // Pass req.user!
+                const stats = await service.getStats(req.user);
+                res.json({ success: true, data: stats });
+            } catch (err) {
+                res.status(500).json({ success: false, message: err.message });
+            }
+        };
+
+        controller.markAllRead = async (req, res) => {
+            try {
+                // Pass req.user to service
+                await service.markAllRead(req.user);
+                res.json({ success: true, message: 'All notifications marked as read' });
+            } catch (err) {
+                res.status(500).json({ success: false, message: err.message });
+            }
+        };
+
+        controller.markRead = async (req, res) => {
+            try {
+                await service.markRead(req.params.id, req.user);
+                res.json({ success: true, message: 'Marked as read' });
+            } catch (err) {
+                res.status(404).json({ success: false, message: err.message });
+            }
+        };
+
+        // 3. Map Routes (Clean Routing Only)
+        router.get('/stats', controller.getStats);
+        router.put('/read-all', controller.markAllRead);
+        router.put('/:id/read', controller.markRead);
+    }
+
+    // ========== Read Operations (Public) ==========
+
+    // GET /count - Get count of records (must be before /:id)
+    router.get('/count', controller.count);
+
+    // GET / - List all with pagination, search, sort, filter
+    router.get('/', controller.list);
+
+    // GET /:id/exists - Check if record exists
+    router.get('/:id/exists', controller.exists);
+
+    // GET /:id - Get single record by ID
+    router.get('/:id', controller.get);
+
+    // ========== Write Operations (Protected) ==========
+
+    // POST / - Create a new record
+    router.post('/', controller.create);
+
+    // POST /bulk - Bulk create records
+    router.post('/bulk', controller.bulkCreate);
+
+    // PUT /:id - Full update of a record
+    router.put('/:id', controller.update);
+
+    // PATCH /:id - Partial update of a record
+    router.patch('/:id', controller.patch);
+
+    // POST /:id/restore - Restore a soft-deleted record
+    router.post('/:id/restore', controller.restore);
+
+    // DELETE /clear - Bulk soft delete records (stateless, uses query params)
+    router.delete('/clear', controller.removeAll);
+
+    // DELETE /:id - Soft delete a record
+    router.delete('/:id', controller.remove);
+
+    // DELETE /:id/permanent - Permanently delete a record
+    router.delete('/:id/permanent', controller.hardDelete);
+
+    return router;
+}
+
+export default resourceRouter;

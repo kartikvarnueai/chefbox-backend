@@ -1,0 +1,6968 @@
+[
+  {
+    "Id": 741,
+    "UserId": null,
+    "EmployeeId": null,
+    "Action": "Export",
+    "Description": "Exported 46 records from Audit Logs as CSV",
+    "EntityType": "Audit Logs",
+    "EntityId": "BULK",
+    "Metadata": {
+      "path": "/exports/AuditLogs_Export_2026-01-15.csv",
+      "user": "System",
+      "count": 46,
+      "format": "csv",
+      "filters": {
+        "search": "",
+        "status": [
+          "Success"
+        ],
+        "toDate": "2026-01-15",
+        "fromDate": "2026-01-15"
+      },
+      "fileSize": "2.5 KB",
+      "filename": "AuditLogs_Export_2026-01-15.csv"
+    },
+    "IpAddress": null,
+    "UserAgent": null,
+    "Timestamp": "2026-01-15T06:27:07.037Z",
+    "CreatedBy": "admin@local.com",
+    "Created": "2026-01-15T06:27:07.037Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T06:27:07.037Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 740,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3921",
+    "Metadata": {
+      "Id": 3921,
+      "Name": "Pav Bhaji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:51:57.984Z",
+      "OrderId": "1bfcc125-f4fc-4e2b-badb-95bc324a21d2",
+      "Modified": "2026-01-15T05:51:57.984Z",
+      "Quantity": 1,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "60.00",
+      "MenuItemId": 25,
+      "ModifiedBy": null,
+      "TotalPrice": "60.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:51:58.360Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:51:58.360Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:51:58.360Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 739,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3920",
+    "Metadata": {
+      "Id": 3920,
+      "Name": "Burrito ",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:51:57.799Z",
+      "OrderId": "1bfcc125-f4fc-4e2b-badb-95bc324a21d2",
+      "Modified": "2026-01-15T05:51:57.799Z",
+      "Quantity": 1,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "500.00",
+      "MenuItemId": 26,
+      "ModifiedBy": null,
+      "TotalPrice": "500.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:51:58.175Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:51:58.175Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:51:58.175Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 738,
+    "UserId": null,
+    "EmployeeId": 1,
+    "Action": "Create",
+    "Description": "Create AdminRole",
+    "EntityType": "AdminRole",
+    "EntityId": "6",
+    "Metadata": {
+      "Id": 6,
+      "Name": "super-admin",
+      "Status": null,
+      "Created": "2026-01-15T05:43:46.630Z",
+      "Modified": "2026-01-15T05:43:46.631Z",
+      "CreatedBy": "admin@local.com",
+      "IsDeleted": false,
+      "ModifiedBy": null,
+      "Description": "",
+      "Permissions": {
+        "GlobalNavigation": [
+          {
+            "Access": "Y",
+            "ModuleName": "Dashboard & Analytics",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "Y",
+            "ModuleName": "Menu Management",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              },
+              {
+                "key": "Approve",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "Y",
+            "ModuleName": "Order Management",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              },
+              {
+                "key": "Approve",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "Y",
+            "ModuleName": "Customer Management",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "Y",
+            "ModuleName": "Employee Management",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "N",
+            "ModuleName": "Table Management",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "N"
+              },
+              {
+                "key": "Create",
+                "access": "N"
+              },
+              {
+                "key": "Edit",
+                "access": "N"
+              },
+              {
+                "key": "Delete",
+                "access": "N"
+              },
+              {
+                "key": "Approve",
+                "access": "N"
+              }
+            ]
+          },
+          {
+            "Access": "N",
+            "ModuleName": "Kitchen Display",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "N"
+              },
+              {
+                "key": "Edit",
+                "access": "N"
+              }
+            ]
+          },
+          {
+            "Access": "Y",
+            "ModuleName": "Transactions & Payments",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              },
+              {
+                "key": "Approve",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "Y",
+            "ModuleName": "Inventory Management",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "N",
+            "ModuleName": "Promotions & Marketing",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "N"
+              },
+              {
+                "key": "Create",
+                "access": "N"
+              },
+              {
+                "key": "Edit",
+                "access": "N"
+              },
+              {
+                "key": "Delete",
+                "access": "N"
+              },
+              {
+                "key": "Approve",
+                "access": "N"
+              }
+            ]
+          },
+          {
+            "Access": "N",
+            "ModuleName": "Branch Management",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "N"
+              },
+              {
+                "key": "Create",
+                "access": "N"
+              },
+              {
+                "key": "Edit",
+                "access": "N"
+              },
+              {
+                "key": "Delete",
+                "access": "N"
+              }
+            ]
+          },
+          {
+            "Access": "Y",
+            "ModuleName": "Reports & Analytics",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "Y"
+              },
+              {
+                "key": "Create",
+                "access": "Y"
+              },
+              {
+                "key": "Edit",
+                "access": "Y"
+              },
+              {
+                "key": "Delete",
+                "access": "Y"
+              },
+              {
+                "key": "Export",
+                "access": "Y"
+              }
+            ]
+          },
+          {
+            "Access": "N",
+            "ModuleName": "Settings & Configuration",
+            "ModuleDetailAccess": [
+              {
+                "key": "View",
+                "access": "N"
+              },
+              {
+                "key": "Create",
+                "access": "N"
+              },
+              {
+                "key": "Edit",
+                "access": "N"
+              },
+              {
+                "key": "Delete",
+                "access": "N"
+              }
+            ]
+          }
+        ]
+      },
+      "IsSystemRole": false
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:43:46.927Z",
+    "CreatedBy": "admin@local.com",
+    "Created": "2026-01-15T05:43:46.927Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:43:46.927Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 737,
+    "UserId": null,
+    "EmployeeId": 1,
+    "Action": "Update",
+    "Description": "Update AdminRole",
+    "EntityType": "AdminRole",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Name": "Super Admin",
+        "Status": null,
+        "Created": "2025-12-19T00:00:00.000Z",
+        "Modified": "2026-01-15T05:41:09.301Z",
+        "CreatedBy": "system",
+        "IsDeleted": false,
+        "ModifiedBy": "admin@local.com",
+        "Description": "Global Administrator with full access to all modules.",
+        "Permissions": {
+          "GlobalNavigation": [
+            {
+              "Access": "Y",
+              "ModuleName": "Dashboard & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Menu Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Order Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Customer Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Employee Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Table Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Kitchen Display",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Transactions & Payments",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Inventory Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Promotions & Marketing",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Branch Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Reports & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Settings & Configuration",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                }
+              ]
+            }
+          ]
+        },
+        "IsSystemRole": true
+      },
+      "before": {
+        "Id": 1,
+        "Name": "Super Admin",
+        "Status": null,
+        "Created": "2025-12-19T00:00:00.000Z",
+        "Modified": "2026-01-15T05:31:39.540Z",
+        "CreatedBy": "system",
+        "IsDeleted": false,
+        "ModifiedBy": "admin@local.com",
+        "Description": "Global Administrator with full access to all modules.",
+        "Permissions": {
+          "GlobalNavigation": [
+            {
+              "Access": "Y",
+              "ModuleName": "Dashboard & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Menu Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Order Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Customer Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Employee Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Table Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Kitchen Display",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Transactions & Payments",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Inventory Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Promotions & Marketing",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Branch Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Reports & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Settings & Configuration",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                }
+              ]
+            }
+          ]
+        },
+        "IsSystemRole": true
+      },
+      "changes": {
+        "Permissions": {
+          "to": {
+            "GlobalNavigation": [
+              {
+                "Access": "Y",
+                "ModuleName": "Dashboard & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Menu Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Order Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Customer Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Employee Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Table Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Kitchen Display",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Transactions & Payments",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Inventory Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Promotions & Marketing",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Branch Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Reports & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Settings & Configuration",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  }
+                ]
+              }
+            ]
+          },
+          "from": {
+            "GlobalNavigation": [
+              {
+                "Access": "Y",
+                "ModuleName": "Dashboard & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Menu Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Order Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Customer Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Employee Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Table Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Kitchen Display",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Transactions & Payments",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Inventory Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Promotions & Marketing",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Branch Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Reports & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Settings & Configuration",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:41:10.143Z",
+    "CreatedBy": "admin@local.com",
+    "Created": "2026-01-15T05:41:10.143Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:41:10.143Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 736,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3914",
+    "Metadata": {
+      "Id": 3914,
+      "Name": "Pav Bhaji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:39:13.167Z",
+      "OrderId": "9e100db0-6647-4d64-ab4b-14efd1e7e063",
+      "Modified": "2026-01-15T05:39:13.167Z",
+      "Quantity": 3,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "60.00",
+      "MenuItemId": 25,
+      "ModifiedBy": null,
+      "TotalPrice": "180.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:39:13.604Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:39:13.604Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:39:13.604Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 735,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3913",
+    "Metadata": {
+      "Id": 3913,
+      "Name": "Burrito ",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:39:13.168Z",
+      "OrderId": "9e100db0-6647-4d64-ab4b-14efd1e7e063",
+      "Modified": "2026-01-15T05:39:13.168Z",
+      "Quantity": 7,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "500.00",
+      "MenuItemId": 26,
+      "ModifiedBy": null,
+      "TotalPrice": "3500.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:39:13.605Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:39:13.605Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:39:13.605Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 734,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3912",
+    "Metadata": {
+      "Id": 3912,
+      "Name": "Tandoori Roti",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:39:13.165Z",
+      "OrderId": "9e100db0-6647-4d64-ab4b-14efd1e7e063",
+      "Modified": "2026-01-15T05:39:13.166Z",
+      "Quantity": 1,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "40.00",
+      "MenuItemId": 18,
+      "ModifiedBy": null,
+      "TotalPrice": "40.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:39:13.604Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:39:13.604Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:39:13.604Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 733,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3911",
+    "Metadata": {
+      "Id": 3911,
+      "Name": "Kadhai Paneer",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:39:13.167Z",
+      "OrderId": "9e100db0-6647-4d64-ab4b-14efd1e7e063",
+      "Modified": "2026-01-15T05:39:13.167Z",
+      "Quantity": 3,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "400.00",
+      "MenuItemId": 24,
+      "ModifiedBy": null,
+      "TotalPrice": "1200.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:39:13.603Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:39:13.603Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:39:13.603Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 732,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5",
+          "8"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5",
+          "4",
+          "8"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "5",
+            "8"
+          ],
+          "from": [
+            "5",
+            "4",
+            "8"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:38:36.600Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:38:36.600Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:38:36.601Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 731,
+    "UserId": null,
+    "EmployeeId": 1,
+    "Action": "Update",
+    "Description": "Update AdminRole",
+    "EntityType": "AdminRole",
+    "EntityId": "2",
+    "Metadata": {
+      "after": {
+        "Id": 2,
+        "Name": "Manager",
+        "Status": null,
+        "Created": "2025-12-19T00:00:00.000Z",
+        "Modified": "2026-01-15T05:36:57.252Z",
+        "CreatedBy": "system",
+        "IsDeleted": false,
+        "ModifiedBy": "admin@local.com",
+        "Description": "Restaurant Manager with limited administrative access.",
+        "Permissions": {
+          "GlobalNavigation": [
+            {
+              "Access": "N",
+              "ModuleName": "Dashboard & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Menu Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Order Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Customer Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Employee Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Table Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Kitchen Display",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Transactions & Payments",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Inventory Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Promotions & Marketing",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Branch Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Reports & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Settings & Configuration",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                }
+              ]
+            }
+          ]
+        },
+        "IsSystemRole": false
+      },
+      "before": {
+        "Id": 2,
+        "Name": "Manager",
+        "Status": null,
+        "Created": "2025-12-19T00:00:00.000Z",
+        "Modified": "2026-01-14T06:01:56.895Z",
+        "CreatedBy": "system",
+        "IsDeleted": false,
+        "ModifiedBy": "admin@local.com",
+        "Description": "Restaurant Manager with limited administrative access.",
+        "Permissions": {
+          "GlobalNavigation": [
+            {
+              "Access": "N",
+              "ModuleName": "Dashboard",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Menu Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Orders",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Reservations",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Branches",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Customers",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Employees",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Transactions",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Promotions",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Roles & Access",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Reports",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Notifications",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Audit Logs",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Settings",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            }
+          ]
+        },
+        "IsSystemRole": false
+      },
+      "changes": {
+        "Permissions": {
+          "to": {
+            "GlobalNavigation": [
+              {
+                "Access": "N",
+                "ModuleName": "Dashboard & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Menu Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Order Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Customer Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Employee Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Table Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Kitchen Display",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Transactions & Payments",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Inventory Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Promotions & Marketing",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Branch Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Reports & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Settings & Configuration",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  }
+                ]
+              }
+            ]
+          },
+          "from": {
+            "GlobalNavigation": [
+              {
+                "Access": "N",
+                "ModuleName": "Dashboard",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Menu Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Orders",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Reservations",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Branches",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Customers",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Employees",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Transactions",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Promotions",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Roles & Access",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Reports",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Notifications",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Audit Logs",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Settings",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:36:58.072Z",
+    "CreatedBy": "admin@local.com",
+    "Created": "2026-01-15T05:36:58.072Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:36:58.072Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 730,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Soft Delete",
+    "Description": "Soft Delete UserAddress",
+    "EntityType": "UserAddress",
+    "EntityId": "8",
+    "Metadata": {
+      "isDeleted": true
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:35:47.284Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:35:47.284Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:35:47.284Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 729,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3910",
+    "Metadata": {
+      "Id": 3910,
+      "Name": "Burrito ",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:33:12.925Z",
+      "OrderId": "815598ad-85cb-4a96-ab53-63af618bf645",
+      "Modified": "2026-01-15T05:33:12.925Z",
+      "Quantity": 6,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "500.00",
+      "MenuItemId": 26,
+      "ModifiedBy": null,
+      "TotalPrice": "3000.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:33:13.201Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:33:13.201Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:33:13.201Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 728,
+    "UserId": null,
+    "EmployeeId": 1,
+    "Action": "Update",
+    "Description": "Update AdminRole",
+    "EntityType": "AdminRole",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Name": "Super Admin",
+        "Status": null,
+        "Created": "2025-12-19T00:00:00.000Z",
+        "Modified": "2026-01-15T05:31:39.540Z",
+        "CreatedBy": "system",
+        "IsDeleted": false,
+        "ModifiedBy": "admin@local.com",
+        "Description": "Global Administrator with full access to all modules.",
+        "Permissions": {
+          "GlobalNavigation": [
+            {
+              "Access": "Y",
+              "ModuleName": "Dashboard & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Menu Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Order Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Customer Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Employee Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Table Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Kitchen Display",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Transactions & Payments",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "N",
+              "ModuleName": "Inventory Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "N"
+                },
+                {
+                  "key": "Create",
+                  "access": "N"
+                },
+                {
+                  "key": "Edit",
+                  "access": "N"
+                },
+                {
+                  "key": "Delete",
+                  "access": "N"
+                },
+                {
+                  "key": "Export",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Promotions & Marketing",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Approve",
+                  "access": "N"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Branch Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Reports & Analytics",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Settings & Configuration",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                }
+              ]
+            }
+          ]
+        },
+        "IsSystemRole": true
+      },
+      "before": {
+        "Id": 1,
+        "Name": "Super Admin",
+        "Status": null,
+        "Created": "2025-12-19T00:00:00.000Z",
+        "Modified": "2026-01-14T08:14:37.231Z",
+        "CreatedBy": "system",
+        "IsDeleted": false,
+        "ModifiedBy": "admin@local.com",
+        "Description": "Global Administrator with full access to all modules.",
+        "Permissions": {
+          "GlobalNavigation": [
+            {
+              "Access": "Y",
+              "ModuleName": "Dashboard",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Menu Management",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Orders",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Reservations",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Branches",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Customers",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Employees",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Transactions",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Promotions",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Roles & Access",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Reports",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Notifications",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Audit Logs",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            },
+            {
+              "Access": "Y",
+              "ModuleName": "Settings",
+              "ModuleDetailAccess": [
+                {
+                  "key": "View",
+                  "access": "Y"
+                },
+                {
+                  "key": "Create",
+                  "access": "Y"
+                },
+                {
+                  "key": "Edit",
+                  "access": "Y"
+                },
+                {
+                  "key": "Delete",
+                  "access": "Y"
+                },
+                {
+                  "key": "Export",
+                  "access": "Y"
+                }
+              ]
+            }
+          ]
+        },
+        "IsSystemRole": true
+      },
+      "changes": {
+        "Permissions": {
+          "to": {
+            "GlobalNavigation": [
+              {
+                "Access": "Y",
+                "ModuleName": "Dashboard & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Menu Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Order Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Customer Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Employee Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Table Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Kitchen Display",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Transactions & Payments",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "N",
+                "ModuleName": "Inventory Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "N"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Promotions & Marketing",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Approve",
+                    "access": "N"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Branch Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Reports & Analytics",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Settings & Configuration",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  }
+                ]
+              }
+            ]
+          },
+          "from": {
+            "GlobalNavigation": [
+              {
+                "Access": "Y",
+                "ModuleName": "Dashboard",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Menu Management",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Orders",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Reservations",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Branches",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Customers",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Employees",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Transactions",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Promotions",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Roles & Access",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Reports",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Notifications",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Audit Logs",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              },
+              {
+                "Access": "Y",
+                "ModuleName": "Settings",
+                "ModuleDetailAccess": [
+                  {
+                    "key": "View",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Create",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Edit",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Delete",
+                    "access": "Y"
+                  },
+                  {
+                    "key": "Export",
+                    "access": "Y"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:31:40.136Z",
+    "CreatedBy": "admin@local.com",
+    "Created": "2026-01-15T05:31:40.136Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:31:40.137Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 727,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3909",
+    "Metadata": {
+      "Id": 3909,
+      "Name": "Paneer Saoji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:30:21.350Z",
+      "OrderId": "2e46123b-4499-43cc-9610-87f9511802e8",
+      "Modified": "2026-01-15T05:30:21.350Z",
+      "Quantity": 2,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "120.00",
+      "MenuItemId": 22,
+      "ModifiedBy": null,
+      "TotalPrice": "240.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:30:21.562Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:30:21.562Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:30:21.562Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 726,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3908",
+    "Metadata": {
+      "Id": 3908,
+      "Name": "Pav Bhaji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:30:21.318Z",
+      "OrderId": "2e46123b-4499-43cc-9610-87f9511802e8",
+      "Modified": "2026-01-15T05:30:21.318Z",
+      "Quantity": 4,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "60.00",
+      "MenuItemId": 25,
+      "ModifiedBy": null,
+      "TotalPrice": "240.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:30:21.525Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:30:21.525Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:30:21.525Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 725,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3907",
+    "Metadata": {
+      "Id": 3907,
+      "Name": "Burrito ",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T05:30:21.299Z",
+      "OrderId": "2e46123b-4499-43cc-9610-87f9511802e8",
+      "Modified": "2026-01-15T05:30:21.299Z",
+      "Quantity": 9,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "500.00",
+      "MenuItemId": 26,
+      "ModifiedBy": null,
+      "TotalPrice": "4500.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:30:21.498Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:30:21.498Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:30:21.498Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 724,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5",
+          "4",
+          "8"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5",
+          "4"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "5",
+            "4",
+            "8"
+          ],
+          "from": [
+            "5",
+            "4"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:28:42.459Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:28:42.459Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:28:42.459Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 723,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5",
+          "4"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "5",
+            "4"
+          ],
+          "from": [
+            "5"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:28:41.260Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:28:41.260Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:28:41.261Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 722,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "5"
+          ],
+          "from": []
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:28:39.996Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:28:39.996Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:28:39.996Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 721,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": []
+      },
+      "changes": {
+        "MenuItemIds": {
+          "to": [
+            "26"
+          ],
+          "from": []
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T05:25:43.539Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T05:25:43.539Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T05:25:43.540Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 720,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "234",
+    "Metadata": {
+      "after": {
+        "Id": 234,
+        "Data": {
+          "orderId": "d048f521-1a50-44eb-933d-2922fc2367f3"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-15T02:34:29.248Z",
+        "Message": "We have received your order #ORD-10981. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 234,
+        "Data": {
+          "orderId": "d048f521-1a50-44eb-933d-2922fc2367f3"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-15T02:34:29.248Z",
+        "Message": "We have received your order #ORD-10981. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:56:27.370Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:56:27.370Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:56:27.370Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 719,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "236",
+    "Metadata": {
+      "after": {
+        "Id": 236,
+        "Data": {
+          "orderId": "962de6fa-66b6-4894-b92c-b5f5acab969e"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-15T02:37:00.190Z",
+        "Message": "We have received your order #ORD-10982. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 236,
+        "Data": {
+          "orderId": "962de6fa-66b6-4894-b92c-b5f5acab969e"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-15T02:37:00.190Z",
+        "Message": "We have received your order #ORD-10982. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:56:21.756Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:56:21.756Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:56:21.765Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 718,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2",
+          "1",
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2",
+          "1",
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6",
+          "19"
+        ]
+      },
+      "changes": {
+        "MenuItemIds": {
+          "to": [
+            "8",
+            "6"
+          ],
+          "from": [
+            "8",
+            "6",
+            "19"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:36:10.832Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:36:10.832Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:36:10.832Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 717,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2",
+          "1",
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6",
+          "19"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2",
+          "1",
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "MenuItemIds": {
+          "to": [
+            "8",
+            "6",
+            "19"
+          ],
+          "from": [
+            "8",
+            "6"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:36:09.702Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:36:09.702Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:36:09.703Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 716,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "232",
+    "Metadata": {
+      "after": {
+        "Id": 232,
+        "Data": {
+          "orderId": "3b375c73-7501-4fbb-97a6-9e4010f26577"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-15T02:30:25.938Z",
+        "Message": "We have received your order #ORD-10980. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 232,
+        "Data": {
+          "orderId": "3b375c73-7501-4fbb-97a6-9e4010f26577"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-15T02:30:25.938Z",
+        "Message": "We have received your order #ORD-10980. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:31:13.454Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:31:13.454Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:31:13.455Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 715,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3897",
+    "Metadata": {
+      "Id": 3897,
+      "Name": "Pav Bhaji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T02:30:26.962Z",
+      "OrderId": "3b375c73-7501-4fbb-97a6-9e4010f26577",
+      "Modified": "2026-01-15T02:30:26.962Z",
+      "Quantity": 1,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "60.00",
+      "MenuItemId": 25,
+      "ModifiedBy": null,
+      "TotalPrice": "60.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:30:27.378Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:30:27.378Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:30:27.378Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 714,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3896",
+    "Metadata": {
+      "Id": 3896,
+      "Name": "Burrito ",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T02:30:26.758Z",
+      "OrderId": "3b375c73-7501-4fbb-97a6-9e4010f26577",
+      "Modified": "2026-01-15T02:30:26.758Z",
+      "Quantity": 3,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "500.00",
+      "MenuItemId": 26,
+      "ModifiedBy": null,
+      "TotalPrice": "1500.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:30:27.167Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:30:27.167Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:30:27.167Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 713,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3895",
+    "Metadata": {
+      "Id": 3895,
+      "Name": "Paneer Saoji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T02:27:36.666Z",
+      "OrderId": "708c30af-7b6e-4654-9913-c5e0b62f61d0",
+      "Modified": "2026-01-15T02:27:36.666Z",
+      "Quantity": 2,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "120.00",
+      "MenuItemId": 22,
+      "ModifiedBy": null,
+      "TotalPrice": "240.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:27:37.084Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:27:37.084Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:27:37.084Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 712,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3894",
+    "Metadata": {
+      "Id": 3894,
+      "Name": "Pav Bhaji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-15T02:27:36.464Z",
+      "OrderId": "708c30af-7b6e-4654-9913-c5e0b62f61d0",
+      "Modified": "2026-01-15T02:27:36.465Z",
+      "Quantity": 3,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "60.00",
+      "MenuItemId": 25,
+      "ModifiedBy": null,
+      "TotalPrice": "180.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:27:36.871Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:27:36.871Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:27:36.871Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 711,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2",
+          "1",
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2",
+          "1"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "8",
+            "2",
+            "1",
+            "5"
+          ],
+          "from": [
+            "8",
+            "2",
+            "1"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:25:25.352Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:25:25.352Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:25:25.352Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 710,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2",
+          "1"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "8",
+            "2",
+            "1"
+          ],
+          "from": [
+            "8",
+            "2"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-15T02:25:21.698Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-15T02:25:21.698Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-15T02:25:21.699Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 709,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8",
+          "2"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "8",
+            "2"
+          ],
+          "from": [
+            "8"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:50:40.105Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:50:40.105Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:50:40.105Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 708,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "8"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "8"
+          ],
+          "from": []
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:50:36.199Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:50:36.199Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:50:36.199Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 707,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [],
+          "from": [
+            "5"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:49:41.831Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:49:41.831Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:49:41.831Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 706,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "25",
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "MenuItemIds": {
+          "to": [
+            "8",
+            "6"
+          ],
+          "from": [
+            "25",
+            "8",
+            "6"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:49:37.640Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:49:37.640Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:49:37.640Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 705,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "25",
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26",
+          "25",
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "MenuItemIds": {
+          "to": [
+            "25",
+            "8",
+            "6"
+          ],
+          "from": [
+            "26",
+            "25",
+            "8",
+            "6"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:49:05.491Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:49:05.491Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:49:05.491Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 704,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "218",
+    "Metadata": {
+      "after": {
+        "Id": 218,
+        "Data": {
+          "orderId": "7daa0600-7a05-40df-b635-96f7699d13ae"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T17:54:07.562Z",
+        "Message": "We have received your order #ORD-10973. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 218,
+        "Data": {
+          "orderId": "7daa0600-7a05-40df-b635-96f7699d13ae"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T17:54:07.562Z",
+        "Message": "We have received your order #ORD-10973. We will start preparing it soon!",
+        "Modified": "2026-01-14",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:11:34.869Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:11:34.869Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:11:34.870Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 703,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "220",
+    "Metadata": {
+      "after": {
+        "Id": 220,
+        "Data": {
+          "orderId": "15cec0c7-ad17-42a3-8865-eaf114796f2c"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T17:56:24.659Z",
+        "Message": "We have received your order #ORD-10974. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 220,
+        "Data": {
+          "orderId": "15cec0c7-ad17-42a3-8865-eaf114796f2c"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T17:56:24.659Z",
+        "Message": "We have received your order #ORD-10974. We will start preparing it soon!",
+        "Modified": "2026-01-14",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:04:12.692Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:04:12.692Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:04:12.692Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 702,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "222",
+    "Metadata": {
+      "after": {
+        "Id": 222,
+        "Data": {
+          "orderId": "6f4d6b27-b2a3-4a07-b779-41f6d1764283"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:01:37.497Z",
+        "Message": "We have received your order #ORD-10975. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 222,
+        "Data": {
+          "orderId": "6f4d6b27-b2a3-4a07-b779-41f6d1764283"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:01:37.497Z",
+        "Message": "We have received your order #ORD-10975. We will start preparing it soon!",
+        "Modified": "2026-01-14",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:03:54.260Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:03:54.260Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:03:54.262Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 701,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "226",
+    "Metadata": {
+      "after": {
+        "Id": 226,
+        "Data": {
+          "orderId": "d2744566-4872-4902-8bb6-0171584b1b73"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:04:32.032Z",
+        "Message": "We have received your order #ORD-10977. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 226,
+        "Data": {
+          "orderId": "d2744566-4872-4902-8bb6-0171584b1b73"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:04:32.032Z",
+        "Message": "We have received your order #ORD-10977. We will start preparing it soon!",
+        "Modified": "2026-01-14",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T19:00:01.966Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T19:00:01.966Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T19:00:01.966Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 700,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "228",
+    "Metadata": {
+      "after": {
+        "Id": 228,
+        "Data": {
+          "orderId": "bedd53eb-8b31-4075-8024-fdbfd4f43670"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:42:39.533Z",
+        "Message": "We have received your order #ORD-10978. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 228,
+        "Data": {
+          "orderId": "bedd53eb-8b31-4075-8024-fdbfd4f43670"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:42:39.533Z",
+        "Message": "We have received your order #ORD-10978. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "changes": null
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T18:48:23.007Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T18:48:23.007Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T18:48:23.007Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 699,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update Notification",
+    "EntityType": "Notification",
+    "EntityId": "228",
+    "Metadata": {
+      "after": {
+        "Id": 228,
+        "Data": {
+          "orderId": "bedd53eb-8b31-4075-8024-fdbfd4f43670"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": true,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:42:39.533Z",
+        "Message": "We have received your order #ORD-10978. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": "vedant@gmail.com"
+      },
+      "before": {
+        "Id": 228,
+        "Data": {
+          "orderId": "bedd53eb-8b31-4075-8024-fdbfd4f43670"
+        },
+        "Type": "order",
+        "Color": "#000000",
+        "Title": "Order Placed Successfully",
+        "IsRead": false,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14T18:42:39.533Z",
+        "Message": "We have received your order #ORD-10978. We will start preparing it soon!",
+        "Modified": "2026-01-15",
+        "CreatedBy": "System",
+        "IsDeleted": false,
+        "ModifiedBy": null
+      },
+      "changes": {
+        "IsRead": {
+          "to": true,
+          "from": false
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T18:48:22.594Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T18:48:22.594Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T18:48:22.596Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 698,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3893",
+    "Metadata": {
+      "Id": 3893,
+      "Name": "Kadhai Paneer",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-14T18:42:40.552Z",
+      "OrderId": "bedd53eb-8b31-4075-8024-fdbfd4f43670",
+      "Modified": "2026-01-14T18:42:40.552Z",
+      "Quantity": 1,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "400.00",
+      "MenuItemId": 24,
+      "ModifiedBy": null,
+      "TotalPrice": "400.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T18:42:40.822Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T18:42:40.822Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T18:42:40.822Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 697,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3891",
+    "Metadata": {
+      "Id": 3891,
+      "Name": "Burrito ",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-14T18:42:40.499Z",
+      "OrderId": "bedd53eb-8b31-4075-8024-fdbfd4f43670",
+      "Modified": "2026-01-14T18:42:40.499Z",
+      "Quantity": 3,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "500.00",
+      "MenuItemId": 26,
+      "ModifiedBy": null,
+      "TotalPrice": "1500.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T18:42:40.814Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T18:42:40.814Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T18:42:40.814Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 696,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Create",
+    "Description": "Create OrderItem",
+    "EntityType": "OrderItem",
+    "EntityId": "3892",
+    "Metadata": {
+      "Id": 3892,
+      "Name": "Pav Bhaji",
+      "KOTId": null,
+      "Addons": null,
+      "Status": "Pending",
+      "Created": "2026-01-14T18:42:40.508Z",
+      "OrderId": "bedd53eb-8b31-4075-8024-fdbfd4f43670",
+      "Modified": "2026-01-14T18:42:40.508Z",
+      "Quantity": 1,
+      "CreatedBy": "vedant@gmail.com",
+      "IsDeleted": false,
+      "UnitPrice": "60.00",
+      "MenuItemId": 25,
+      "ModifiedBy": null,
+      "TotalPrice": "60.00",
+      "VariantName": null,
+      "SpecialInstructions": ""
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T18:42:40.811Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T18:42:40.811Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T18:42:40.812Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  },
+  {
+    "Id": 695,
+    "UserId": 135,
+    "EmployeeId": null,
+    "Action": "Update",
+    "Description": "Update UserFavorite",
+    "EntityType": "UserFavorite",
+    "EntityId": "1",
+    "Metadata": {
+      "after": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-15",
+        "BranchIds": [
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26",
+          "25",
+          "8",
+          "6"
+        ]
+      },
+      "before": {
+        "Id": 1,
+        "Status": null,
+        "UserId": 135,
+        "Created": "2026-01-14",
+        "Modified": "2026-01-14",
+        "BranchIds": [
+          "8",
+          "5"
+        ],
+        "CreatedBy": "vedant@gmail.com",
+        "IsDeleted": false,
+        "MenuItemId": null,
+        "ModifiedBy": "vedant@gmail.com",
+        "MenuItemIds": [
+          "26",
+          "25",
+          "8",
+          "6"
+        ]
+      },
+      "changes": {
+        "BranchIds": {
+          "to": [
+            "5"
+          ],
+          "from": [
+            "8",
+            "5"
+          ]
+        }
+      }
+    },
+    "IpAddress": "0.0.0.0",
+    "UserAgent": "System/Service",
+    "Timestamp": "2026-01-14T18:33:11.611Z",
+    "CreatedBy": "vedant@gmail.com",
+    "Created": "2026-01-14T18:33:11.611Z",
+    "ModifiedBy": null,
+    "Modified": "2026-01-14T18:33:11.611Z",
+    "IsDeleted": false,
+    "Status": "Success",
+    "User": "System"
+  }
+]

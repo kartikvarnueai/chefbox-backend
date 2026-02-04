@@ -1,0 +1,368 @@
+{
+    "GlobalNavigation": [
+        {
+            "Access": "Y",
+            "ModuleName": "Dashboard",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Menu Management",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                },
+                {
+                    "key": "Approve",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Orders",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                },
+                {
+                    "key": "Approve",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Reservations",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "Approve",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Branches",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Customers",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Employees",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                },
+                {
+                    "key": "AssignRoles",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Transactions",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                },
+                {
+                    "key": "Refund",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Promotions",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "Approve",
+                    "access": "Y"
+                },
+                {
+                    "key": "ApplyToOrder",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Roles & Access",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "AssignPermissions",
+                    "access": "Y"
+                },
+                {
+                    "key": "AssignRolesToEmployee",
+                    "access": "Y"
+                },
+                {
+                    "key": "ManageSystemRoles",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Reports",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                },
+                {
+                    "key": "SalesReport",
+                    "access": "Y"
+                },
+                {
+                    "key": "CustomerReport",
+                    "access": "Y"
+                },
+                {
+                    "key": "InventoryReport",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Notifications",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Create",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "Delete",
+                    "access": "Y"
+                },
+                {
+                    "key": "SendNow",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Audit Logs",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Export",
+                    "access": "Y"
+                },
+                {
+                    "key": "Purge",
+                    "access": "Y"
+                }
+            ]
+        },
+        {
+            "Access": "Y",
+            "ModuleName": "Settings",
+            "ModuleDetailAccess": [
+                {
+                    "key": "View",
+                    "access": "Y"
+                },
+                {
+                    "key": "Edit",
+                    "access": "Y"
+                },
+                {
+                    "key": "ManageIntegrations",
+                    "access": "Y"
+                },
+                {
+                    "key": "ManageAppearance",
+                    "access": "Y"
+                }
+            ]
+        }
+    ]
+}
