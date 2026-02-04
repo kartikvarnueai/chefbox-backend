@@ -2,13 +2,14 @@ import Razorpay from 'razorpay';
 import crypto from 'crypto';
 import models from '../models/index.js';
 import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, PAYMENT_METHOD } from '../utils/constants.js';
+import config from '../config/config.js';
 
 const razorpay = new Razorpay({
-    key_id: process.env.RZP_KEY_ID || 'rzp_test_placeholder',
-    key_secret: process.env.RZP_KEY_SECRET || 'secret_placeholder'
+    key_id: config.razorpay.keyId,
+    key_secret: config.razorpay.keySecret
 });
 
-export const initiateOrder = async (req, res) => {
+export const initiateOrder = async (req, res, next) => {
     try {
         const { orderId } = req.body;
         const order = await models.Order.findByPk(orderId);
@@ -42,13 +43,12 @@ export const initiateOrder = async (req, res) => {
                 description: `Order #${order.OrderNumber}`
             }
         });
-    } catch (error) {
-        console.error('Razorpay Initiate Error:', error);
-        res.status(500).json({ success: false, message: 'An internal server error occurred.' });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const verifyPayment = async (req, res) => {
+export const verifyPayment = async (req, res, next) => {
     try {
         const {
             orderId,
@@ -105,8 +105,7 @@ export const verifyPayment = async (req, res) => {
         } else {
             res.status(400).json({ success: false, message: "Invalid signature" });
         }
-    } catch (error) {
-        console.error('Razorpay Verify Error:', error);
-        res.status(500).json({ success: false, message: 'An internal server error occurred.' });
+    } catch (err) {
+        next(err);
     }
 };

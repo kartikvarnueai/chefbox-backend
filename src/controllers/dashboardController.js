@@ -56,7 +56,7 @@ function calcChange(current, previous) {
  * GET /dashboard/summary
  * Returns all dashboard data in one call - KPIs, trends, top items
  */
-export async function getSummary(req, res) {
+export async function getSummary(req, res, next) {
     try {
         const { branchId, startDate, endDate, period } = req.query;
 
@@ -153,8 +153,8 @@ export async function getSummary(req, res) {
             // Round-trip 1: Main KPI Counters
             models.sequelize.query(`
                 SELECT
-                    (SELECT COUNT("Cb_Branch_Id") FROM master."Cb_Branchs" WHERE "Cb_Branch_IsDeleted" = false) as "totalBranches",
-                    (SELECT COUNT("Cb_Branch_Id") FROM master."Cb_Branchs" WHERE "Cb_Branch_IsDeleted" = false AND "Cb_Branch_IsActive" = true) as "activeBranches",
+                    (SELECT COUNT("Cb_Branch_Id") FROM master."Cb_Branches" WHERE "Cb_Branch_IsDeleted" = false) as "totalBranches",
+                    (SELECT COUNT("Cb_Branch_Id") FROM master."Cb_Branches" WHERE "Cb_Branch_IsDeleted" = false AND "Cb_Branch_IsActive" = true) as "activeBranches",
                     
                     (SELECT COUNT("Cb_Order_Id") FROM public."Cb_Orders" 
                      WHERE "Cb_Order_IsDeleted" = false 
@@ -347,15 +347,7 @@ export async function getSummary(req, res) {
         });
 
     } catch (err) {
-        console.error('Dashboard Summary Error:', {
-            error: err.message,
-            stack: err.stack,
-            query: req.query
-        });
-        return res.status(500).json({
-            success: false,
-            message: 'An internal server error occurred while fetching dashboard data.'
-        });
+        next(err);
     }
 }
 
@@ -405,7 +397,7 @@ function formatTimeAgo(dateStr) {
  * GET /audit-logs/stats 
  * Returns aggregated stats for audit logs
  */
-export async function getAuditStats(req, res) {
+export async function getAuditStats(req, res, next) {
     try {
         const { AuditLog } = models;
         const today = new Date();
@@ -439,14 +431,7 @@ export async function getAuditStats(req, res) {
 
         res.json({ success: true, data: stats });
     } catch (err) {
-        console.error('Audit Stats Error:', {
-            error: err.message,
-            stack: err.stack
-        });
-        res.status(500).json({
-            success: false,
-            message: 'An internal server error occurred while fetching audit statistics.'
-        });
+        next(err);
     }
 }
 

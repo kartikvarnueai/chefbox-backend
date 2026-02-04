@@ -1,5 +1,43 @@
+import fs from 'fs';
+import path from 'path';
+
+/**
+ * Log error details to a local JSON file
+ */
+const logErrorToFile = (err, req) => {
+    try {
+        const logDir = path.join(process.cwd(), 'logs');
+        const logFile = path.join(logDir, 'System_log.txt');
+
+        // Ensure directory exists (fallback)
+        if (!fs.existsSync(logDir)) {
+            fs.mkdirSync(logDir, { recursive: true });
+        }
+
+        const logEntry = {
+            timestamp: new Date().toISOString(),
+            apiName: req.originalUrl,
+            method: req.method,
+            payload: req.body || {},
+            query: req.query || {},
+            message: err.message || 'Internal Server Error',
+            stackTrace: err.stack,
+            userId: req.user?.Id || req.user?.id || 'Anonymous'
+        };
+
+        // Append log entry as a single line JSON
+        fs.appendFileSync(logFile, JSON.stringify(logEntry) + '\n');
+    } catch (logErr) {
+        console.error('Failed to write to log file:', logErr);
+    }
+};
+
 export default function errorHandler(err, req, res, next) {
-    console.error(err); // Log full error on server
+    // Log to console for development
+    console.error(err);
+
+    // Log to System_log.txt
+    logErrorToFile(err, req);
 
     // Handle Multer File Size Limit Error
     if (err.code === 'LIMIT_FILE_SIZE') {

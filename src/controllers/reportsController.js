@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 
 const { sequelize, Order, User, AuditLog } = models;
 
-export const getDashboardStats = async (req, res) => {
+export const getDashboardStats = async (req, res, next) => {
     try {
         const startOfMonth = new Date();
         startOfMonth.setDate(1);
@@ -43,13 +43,12 @@ export const getDashboardStats = async (req, res) => {
             downloads,
             processing
         });
-    } catch (error) {
-        console.error('Error fetching dashboard stats:', error);
-        res.status(500).json({ message: 'An internal server error occurred.' });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const getRecentExports = async (req, res) => {
+export const getRecentExports = async (req, res, next) => {
     try {
         const limit = parseInt(req.query.limit) || 10;
         const sevenDaysAgo = new Date();
@@ -88,13 +87,12 @@ export const getRecentExports = async (req, res) => {
         });
 
         res.json(recentReports);
-    } catch (error) {
-        console.error('Error fetching recent exports:', error);
-        res.status(500).json({ message: 'Failed to fetch recent exports' });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const getSalesAnalytics = async (req, res) => {
+export const getSalesAnalytics = async (req, res, next) => {
     try {
         // Daily Sales for the last 30 days
         const thirtyDaysAgo = new Date();
@@ -114,13 +112,12 @@ export const getSalesAnalytics = async (req, res) => {
         });
 
         res.json(sales);
-    } catch (error) {
-        console.error('Error fetching sales analytics:', error);
-        res.status(500).json({ message: 'An internal server error occurred.' });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const getOrderAnalytics = async (req, res) => {
+export const getOrderAnalytics = async (req, res, next) => {
     try {
         // Order Status Breakdown
         const statusCounts = await Order.findAll({
@@ -129,9 +126,8 @@ export const getOrderAnalytics = async (req, res) => {
         });
 
         res.json(statusCounts);
-    } catch (error) {
-        console.error('Error fetching order analytics:', error);
-        res.status(500).json({ message: 'Failed to fetch order analytics' });
+    } catch (err) {
+        next(err);
     }
 };
 
@@ -660,18 +656,17 @@ const fetchReportDataInternal = async (reportType, dateRange, branch, extraParam
     return { tableData, summaryStats, chartData, startDate, endDate };
 };
 
-export const getReportData = async (req, res) => {
+export const getReportData = async (req, res, next) => {
     try {
         const { reportType, dateRange, branch, ...extraParams } = req.query;
         const { tableData, summaryStats, chartData } = await fetchReportDataInternal(reportType, dateRange, branch, extraParams);
         res.json({ tableData, summaryStats, chartData });
-    } catch (error) {
-        console.error('Error fetching report data:', error);
-        res.status(500).json({ message: 'An internal server error occurred.' });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const exportReport = async (req, res) => {
+export const exportReport = async (req, res, next) => {
     try {
         const { id } = req.params;
         const { reportType, format, dateRange, branch, ...extraParams } = req.body;
@@ -793,9 +788,8 @@ export const exportReport = async (req, res) => {
 
         res.json({ success: true, downloadUrl, filename: downloadFilename });
 
-    } catch (error) {
-        console.error('Error exporting report:', error);
-        res.status(500).json({ message: 'Failed to export report' });
+    } catch (err) {
+        next(err);
     }
 };
 

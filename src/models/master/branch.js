@@ -154,7 +154,7 @@ export default (sequelize, DataTypes) => {
     };
 
     const Branch = sequelize.define('Branch', fields, {
-        tableName: 'Cb_Branchs',
+        tableName: 'Cb_Branches',
         schema: 'master',
         timestamps: false,
         defaultScope: { where: { IsDeleted: false } }

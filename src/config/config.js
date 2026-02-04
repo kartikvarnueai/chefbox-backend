@@ -18,6 +18,27 @@ export default {
     app: {
         port: process.env.PORT || 4000,
         apiPrefix: process.env.API_PREFIX || '/api',
-        hostIp: process.env.HOST_IP || 'localhost'
+        hostIp: process.env.HOST_IP || 'localhost',
+        jsonLimit: process.env.JSON_LIMIT || '10mb'
+    },
+    security: {
+        rateLimit: {
+            windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
+            max: parseInt(process.env.RATE_LIMIT_MAX) || (process.env.NODE_ENV === 'production' ? 100 : 1000),
+            message: process.env.RATE_LIMIT_MESSAGE || 'Too many requests, please try again later.'
+        },
+        cors: {
+            origin: process.env.NODE_ENV === 'production'
+                ? (process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : false)
+                : '*', // Allow all in dev
+            credentials: process.env.CORS_CREDENTIALS === 'true' || false
+        }
+    },
+    razorpay: {
+        keyId: process.env.RZP_KEY_ID || 'rzp_test_placeholder',
+        keySecret: process.env.RZP_KEY_SECRET || 'secret_placeholder'
+    },
+    docs: {
+        enabled: process.env.ENABLE_DOCS === 'true' || process.env.NODE_ENV !== 'production'
     }
 };

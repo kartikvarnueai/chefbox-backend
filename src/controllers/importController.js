@@ -255,7 +255,7 @@ const TEMPLATE_CONFIGS = {
 
 // --- Controller Methods ---
 
-export const downloadTemplate = async (req, res) => {
+export const downloadTemplate = async (req, res, next) => {
     try {
         const { module } = req.params;
         const config = TEMPLATE_CONFIGS[module];
@@ -272,13 +272,12 @@ export const downloadTemplate = async (req, res) => {
         res.setHeader('Content-Disposition', `attachment; filename=${module}_template.xlsx`);
         res.send(buffer);
 
-    } catch (error) {
-        console.error("Template Error:", error);
-        res.status(500).json({ message: "An internal server error occurred." });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const validateImport = async (req, res) => {
+export const validateImport = async (req, res, next) => {
     try {
         const { module } = req.params;
 
@@ -325,12 +324,12 @@ export const validateImport = async (req, res) => {
         const result = await validatorFn(rows);
         res.json(result);
 
-    } catch (error) {
-        res.status(500).json({ message: "Validation failed" });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const validateData = async (req, res) => {
+export const validateData = async (req, res, next) => {
     try {
         const { module } = req.params;
         const { data } = req.body; // Array of objects
@@ -347,13 +346,12 @@ export const validateData = async (req, res) => {
         const result = await validatorFn(data);
         res.json(result);
 
-    } catch (error) {
-        console.error("JSON Validation Error:", error);
-        res.status(500).json({ message: "An internal server error occurred." });
+    } catch (err) {
+        next(err);
     }
 };
 
-export const commitImport = async (req, res) => {
+export const commitImport = async (req, res, next) => {
     const t = await sequelize.transaction();
     try {
         const { module } = req.params;
@@ -454,9 +452,8 @@ export const commitImport = async (req, res) => {
         await t.commit();
         res.json({ success: true, count: result.length, message: `Successfully imported ${result.length} records.` });
 
-    } catch (error) {
+    } catch (err) {
         await t.rollback();
-        console.error("Commit Error:", error);
-        res.status(500).json({ message: "An internal server error occurred during commit." });
+        next(err);
     }
 };

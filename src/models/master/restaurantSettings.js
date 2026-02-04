@@ -119,7 +119,7 @@ export default (sequelize, DataTypes) => {
     };
 
     const RestaurantSettings = sequelize.define('RestaurantSettings', fields, {
-        tableName: 'Cb_RestaurantSettingss',
+        tableName: 'Cb_RestaurantSettings',
         schema: 'master',
         timestamps: false,
         defaultScope: {

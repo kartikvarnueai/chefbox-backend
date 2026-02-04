@@ -219,30 +219,6 @@ export function resourceRouter(modelName, options = {}) {
             // Search Handling for Stats
             let statsInclude = [];
             if (query.search && query.search.trim()) {
-                // We let the generic listing handle the main search results, 
-                // but for aggregations we need to replicate the condition or filter the results?
-
-                // Actually, stat aggregations are "All Time" usually or "Today"?
-                // The frontend passes 'search' to the list query, but does it expect stats to filter by search?
-                // Typically stats (Pending/Delivered counts) are global or for 'Today'. 
-                // Searching for "Karan" shouldn't change "Total Pending Orders" unless the user explicitly wants filtered stats.
-                // Current UI shows Filter Pills with counts. These are usually Status counts.
-                // If I search "Karan", do I want to know how many "Pending" orders Karan has?
-                // Yes, usually.
-
-                // However, replicating the Two-Phase logic here is hard.
-                // Simplification: Stats aggregation usually ignores complex text search unless critical.
-                // But the previous implementation tried to support it. 
-
-                // Let's rely on crudService.count() or similar if we want accurate filtered stats.
-                // But for now, I will revert to SIMPLE search for stats or remove it if it causes issues.
-                // The error was "Order.CustomerName" column not ending.
-
-                // Revised: We simply don't filter stats by complex search associations for now to avoid the error,
-                // or we use the same SEARCH_CONFIG logic.
-                // Given the complexity, let's just filter stats by direct Order attributes if search is present, and ignore deep relations for STATS (metadata),
-                // while the main LIST matches deep relations. 
-                // This is a robust compromise.
                 const s = query.search.trim();
                 statsWhere[Op.or] = [
                     { OrderNumber: { [Op.iLike]: `%${s}%` } },
@@ -272,7 +248,7 @@ export function resourceRouter(modelName, options = {}) {
                 ready: 0,
                 completed: 0,
                 delivered: 0,
-                pending: 0, // This might not be in ORDER_STATUS enum (1-6)? Check constants.
+                pending: 0,
                 cancelled: 0,
                 confirmed: 0,
                 dine_in: 0,

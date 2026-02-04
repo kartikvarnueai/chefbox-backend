@@ -78,7 +78,7 @@ export async function adminLogin(req, res, next) {
     }
 }
 
-export async function getAdminProfile(req, res) {
+export async function getAdminProfile(req, res, next) {
     try {
         const employee = req.user.toJSON();
         delete employee.PasswordHash;
@@ -98,12 +98,11 @@ export async function getAdminProfile(req, res) {
 
         res.json({ success: true, data: profile });
     } catch (err) {
-        console.error('Get admin profile error:', err);
-        res.status(500).json({ success: false, message: 'Failed to fetch profile' });
+        next(err);
     }
 }
 
-export async function updateAdminProfile(req, res) {
+export async function updateAdminProfile(req, res, next) {
     try {
         const { name, phone, bio, address, department, branch, dateOfBirth, gender } = req.body;
 
@@ -136,8 +135,7 @@ export async function updateAdminProfile(req, res) {
         });
 
     } catch (err) {
-        console.error('Update admin profile error:', err);
-        res.status(500).json({ success: false, message: 'An error occurred while updating profile.' });
+        next(err);
     }
 }
 
@@ -262,7 +260,7 @@ export async function register(req, res, next) {
     }
 }
 
-export async function getProfile(req, res) {
+export async function getProfile(req, res, next) {
     try {
         const user = req.user.toJSON();
         delete user.PasswordHash;
@@ -279,12 +277,11 @@ export async function getProfile(req, res) {
 
         res.json({ success: true, data: profile });
     } catch (err) {
-        console.error('Get profile error:', err);
-        res.status(500).json({ success: false, message: 'Failed to fetch profile' });
+        next(err);
     }
 }
 
-export async function updateProfile(req, res) {
+export async function updateProfile(req, res, next) {
     try {
         const { name, email, phone, bio, address, department, branch, role } = req.body;
 
@@ -319,12 +316,11 @@ export async function updateProfile(req, res) {
         });
 
     } catch (err) {
-        console.error('Update profile error:', err);
-        res.status(500).json({ success: false, message: 'An error occurred while updating profile.' });
+        next(err);
     }
 }
 
-export async function adminForgotPassword(req, res) {
+export async function adminForgotPassword(req, res, next) {
     try {
         const { email } = req.body;
         const employee = await models.Employee.findOne({ where: { Email: email, IsDeleted: false } });
@@ -350,12 +346,11 @@ export async function adminForgotPassword(req, res) {
             otp: otp // TEMPORARY: Remove this once SMS/Email is integrated
         });
     } catch (err) {
-        console.error('Forgot password error:', err);
-        res.status(500).json({ success: false, message: 'Internal server error' });
+        next(err);
     }
 }
 
-export async function adminVerifyOtp(req, res) {
+export async function adminVerifyOtp(req, res, next) {
     try {
         const { email, otp } = req.body;
         const employee = await models.Employee.findOne({
@@ -376,12 +371,11 @@ export async function adminVerifyOtp(req, res) {
 
         res.json({ success: true, message: 'OTP verified successfully' });
     } catch (err) {
-        console.error('Verify OTP error:', err);
-        res.status(500).json({ success: false, message: 'An internal server error occurred.' });
+        next(err);
     }
 }
 
-export async function adminResetPassword(req, res) {
+export async function adminResetPassword(req, res, next) {
     try {
         const { email, otp, password } = req.body;
         const employee = await models.Employee.findOne({
@@ -407,8 +401,7 @@ export async function adminResetPassword(req, res) {
 
         res.json({ success: true, message: 'Password reset successful' });
     } catch (err) {
-        console.error('Reset password error:', err);
-        res.status(500).json({ success: false, message: 'An internal server error occurred.' });
+        next(err);
     }
 }
 
@@ -535,7 +528,7 @@ export async function verifyOtp(req, res, next) {
     }
 }
 
-export async function uploadProfileImage(req, res) {
+export async function uploadProfileImage(req, res, next) {
     try {
         if (!req.file) {
             return res.status(400).json({ success: false, message: 'No image uploaded' });
@@ -564,7 +557,6 @@ export async function uploadProfileImage(req, res) {
         });
 
     } catch (err) {
-        console.error('Profile upload error:', err);
-        res.status(500).json({ success: false, message: 'Failed to upload profile image: ' + err.message });
+        next(err);
     }
 }

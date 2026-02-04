@@ -129,7 +129,7 @@ function getDateRange(period = 'thisMonth', startDate, endDate) {
     return { start, end, prevStart, prevEnd };
 }
 
-export async function getCustomerAnalytics(req, res) {
+export async function getCustomerAnalytics(req, res, next) {
     try {
         const { period = 'thisMonth' } = req.query;
         const { start, end } = getDateRange(period);
@@ -228,8 +228,7 @@ export async function getCustomerAnalytics(req, res) {
         });
 
     } catch (err) {
-        console.error('Customer analytics error:', err);
-        res.status(500).json({ success: false, message: 'An internal server error occurred.' });
+        next(err);
     }
 }
 
@@ -237,7 +236,7 @@ export async function getCustomerAnalytics(req, res) {
  * GET /analytics/sales
  * Sales analytics - optimized with parallel aggregated SQL
  */
-export async function getSalesAnalytics(req, res) {
+export async function getSalesAnalytics(req, res, next) {
     try {
         const { branchId, period = 'thisMonth', startDate, endDate } = req.query;
         const branchFilter = branchId ? { BranchId: parseInt(branchId) } : {};
@@ -395,8 +394,7 @@ export async function getSalesAnalytics(req, res) {
             }
         });
     } catch (err) {
-        console.error('Sales analytics error:', err);
-        res.status(500).json({ success: false, message: 'An internal server error occurred.' });
+        next(err);
     }
 }
 
@@ -428,7 +426,7 @@ export async function getOccupancyAnalytics(req, res) {
  * GET /analytics/order-types
  * Order type distribution analytics - Optimized with parallel execution
  */
-export async function getOrderTypeAnalytics(req, res) {
+export async function getOrderTypeAnalytics(req, res, next) {
     try {
         const { branchId, period = 'thisMonth', startDate, endDate } = req.query;
         const branchFilter = branchId ? { BranchId: parseInt(branchId) } : {};
@@ -660,8 +658,7 @@ export async function getOrderTypeAnalytics(req, res) {
             }
         });
     } catch (err) {
-        console.error('Order type analytics error:', err);
-        res.status(500).json({ success: false, message: 'An internal server error occurred.' });
+        next(err);
     }
 }
 
@@ -669,7 +666,7 @@ export async function getOrderTypeAnalytics(req, res) {
  * GET /analytics/order-pricing
  * Order value and pricing analytics
  */
-export async function getOrderPricingAnalytics(req, res) {
+export async function getOrderPricingAnalytics(req, res, next) {
     try {
         const { branchId, period = 'thisMonth' } = req.query;
         // For trends, we want a longer history (e.g., 12 months) regardless of the selected short-term period for some charts
@@ -981,12 +978,11 @@ export async function getOrderPricingAnalytics(req, res) {
         });
 
     } catch (err) {
-        console.error('Order pricing analytics error:', err);
-        res.status(500).json({ success: false, message: err.message });
+        next(err);
     }
 }
 
-export async function getEmployeeAnalytics(req, res) {
+export async function getEmployeeAnalytics(req, res, next) {
     try {
         const { period = 'thisMonth' } = req.query;
         const { start } = getDateRange(period);
@@ -1035,8 +1031,7 @@ export async function getEmployeeAnalytics(req, res) {
         });
 
     } catch (err) {
-        console.error('Employee analytics error:', err);
-        res.status(500).json({ success: false, message: err.message });
+        next(err);
     }
 }
 
@@ -1044,7 +1039,7 @@ export async function getEmployeeAnalytics(req, res) {
  * GET /analytics/promotions
  * Promotion analytics - Usage, revenue, top performing
  */
-export async function getPromotionAnalytics(req, res) {
+export async function getPromotionAnalytics(req, res, next) {
     try {
         const { period = 'thisMonth' } = req.query;
         const { start } = getDateRange(period);
@@ -1100,8 +1095,7 @@ export async function getPromotionAnalytics(req, res) {
         });
 
     } catch (err) {
-        console.error('Promotion analytics error:', err);
-        res.status(500).json({ success: false, message: err.message });
+        next(err);
     }
 }
 
@@ -1109,7 +1103,7 @@ export async function getPromotionAnalytics(req, res) {
  * GET /analytics/branches
  * Branch analytics - Performance, revenue, trends
  */
-export async function getBranchAnalytics(req, res) {
+export async function getBranchAnalytics(req, res, next) {
     try {
         const { period = 'thisMonth' } = req.query;
         const { start } = getDateRange(period);
@@ -1214,8 +1208,7 @@ export async function getBranchAnalytics(req, res) {
         });
 
     } catch (err) {
-        console.error('Branch analytics error:', err);
-        res.status(500).json({ success: false, message: err.message });
+        next(err);
     }
 }
 

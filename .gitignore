@@ -14,7 +14,7 @@ dist/
 .idea/
 *.swp
 *.swo
-
+test.js
 # Logs
 logs/
 *.log
