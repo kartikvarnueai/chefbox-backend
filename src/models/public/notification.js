@@ -54,6 +54,12 @@ export default (sequelize, DataTypes) => {
             allowNull: true,
             defaultValue: DataTypes.NOW,
             field: 'Cb_Notification_ModifiedAt'
+        },
+        IsDeleted: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false,
+            field: 'Cb_Notification_IsDeleted'
         }
     };
 

@@ -18,7 +18,7 @@ export default (sequelize, DataTypes) => {
         },
         TableNumber: {
             type: DataTypes.STRING(255),
-            allowNull: false,
+            allowNull: true,
             field: 'Cb_Kot_TableNumber'
         },
         KOTNumber: {
@@ -28,7 +28,7 @@ export default (sequelize, DataTypes) => {
         },
         PrepTime: {
             type: DataTypes.TIME,
-            allowNull: false,
+            allowNull: true,
             field: 'Cb_Kot_PrepTime'
         },
         PlacedAt: {

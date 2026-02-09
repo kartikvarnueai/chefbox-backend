@@ -242,9 +242,10 @@ export function makeService(modelName, options = {}) {
             // Date Range Filtering
             if (query.fromDate || query.toDate) {
                 const dateField = Model.rawAttributes.Timestamp ? 'Timestamp' :
-                    Model.rawAttributes.Created ? 'Created' :
-                        Model.rawAttributes.JoinDate ? 'JoinDate' :
-                            Model.rawAttributes.Date ? 'Date' : null;
+                    Model.rawAttributes.CreatedAt ? 'CreatedAt' :
+                        Model.rawAttributes.Created ? 'Created' :
+                            Model.rawAttributes.JoinDate ? 'JoinDate' :
+                                Model.rawAttributes.Date ? 'Date' : null;
 
                 if (dateField) {
                     where[dateField] = {};

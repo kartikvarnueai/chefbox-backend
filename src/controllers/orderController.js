@@ -243,7 +243,7 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
     } else {
         // Option B: Link existing OrderItems that don't have a KOT yet (Auto flow)
         await models.OrderItem.update(
-            { KOTId: kot.Id, Status: 'Pending' },
+            { KOTId: kot.Id, Status: ORDER_STATUS.PENDING },
             { where: { OrderId: orderId, KOTId: null }, transaction: t }
         );
     }
@@ -362,7 +362,7 @@ export const placeOrder = async (req, res, next) => {
             CreatedAt: new Date(),
             OrderTime: new Date(),
             Type: orderData.Type || 1,
-            Status: ORDER_STATUS.CONFIRMED,
+            Status: ORDER_STATUS.PENDING,
             PaymentStatus: orderData.PaymentStatus || 1,
             ActivityLogs: [initialActivityLog],
             MenuItemIds: menuItemIds

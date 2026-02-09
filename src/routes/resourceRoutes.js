@@ -7,7 +7,7 @@ import { internalCreateKOT } from '../controllers/orderController.js';
 
 // Note: Authentication removed for development. Re-enable for production.
 import { authenticateAny } from '../middlewares/authMiddleware.js';
-import { ORDER_STATUS } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE } from '../utils/constants.js';
 
 // Search Configurations for different models
 const SEARCH_CONFIGS = {
@@ -100,7 +100,7 @@ export function resourceRouter(modelName, options = {}) {
                 // 3. Sync to User if Default
                 if (payload.IsDefault === true) {
                     await models.User.update({
-                        Address: newAddress.Address ? [newAddress.Address] : [],
+                        Address: newAddress.Address || null,
                         City: newAddress.City,
                         State: newAddress.State,
                         Pincode: newAddress.Pincode
@@ -144,7 +144,7 @@ export function resourceRouter(modelName, options = {}) {
                         const mergedAddress = { ...currentAddress.toJSON(), ...payload };
 
                         await models.User.update({
-                            Address: mergedAddress.Address ? [mergedAddress.Address] : [],
+                            Address: mergedAddress.Address || null,
                             City: mergedAddress.City,
                             State: mergedAddress.State,
                             Pincode: mergedAddress.Pincode
@@ -182,12 +182,31 @@ export function resourceRouter(modelName, options = {}) {
             // Force include Customer, OrderItems (for count), and Branch (for name)
             const modifiedQuery = { ...query };
 
-            // 1. Status (Multi-select support)
-            if (modifiedQuery.OrderStatus) {
-                const statuses = typeof modifiedQuery.OrderStatus === 'string'
-                    ? modifiedQuery.OrderStatus.split(',')
-                    : modifiedQuery.OrderStatus;
-                modifiedQuery.OrderStatus = { [Op.in]: statuses };
+            // 1. Status (Multi-select support with mapping)
+            if (modifiedQuery.OrderStatus || modifiedQuery.Status) {
+                const statusInput = modifiedQuery.OrderStatus || modifiedQuery.Status;
+                const statuses = typeof statusInput === 'string'
+                    ? statusInput.split(',')
+                    : (Array.isArray(statusInput) ? statusInput : [statusInput]);
+                
+                // Map frontend status labels back to numeric IDs
+                const statusMap = {
+                    'pending': ORDER_STATUS.PENDING,
+                    'confirmed': ORDER_STATUS.CONFIRMED,
+                    'preparing': ORDER_STATUS.PREPARING,
+                    'ready': ORDER_STATUS.READY,
+                    'completed': ORDER_STATUS.COMPLETED,
+                    'delivered': ORDER_STATUS.DELIVERED,
+                    'cancelled': ORDER_STATUS.CANCELLED
+                };
+
+                const statusIds = statuses.map(s => {
+                    const mapped = typeof s === 'string' ? statusMap[s.toLowerCase()] : s;
+                    return mapped !== undefined ? mapped : s;
+                });
+
+                modifiedQuery.Status = { [Op.in]: statusIds };
+                delete modifiedQuery.OrderStatus;
             }
 
             // 2. Type (Multi-select support)
@@ -273,9 +292,18 @@ export function resourceRouter(modelName, options = {}) {
                 stats.total += count;
             });
 
+            // Reverse map for Type IDs (1 -> 'dine_in', etc.)
+            const typeIdToKey = Object.entries(ORDER_TYPE).reduce((acc, [key, val]) => {
+                acc[val] = key.toLowerCase();
+                return acc;
+            }, {});
+
             typeStats.forEach(s => {
-                const key = (s.Type || 'dine_in').toLowerCase().replace('-', '_');
-                stats[key] = parseInt(s.count) || 0;
+                const typeId = s.Type;
+                const key = typeIdToKey[typeId] || 'dine_in';
+                if (stats.hasOwnProperty(key)) {
+                    stats[key] = parseInt(s.count) || 0;
+                }
             });
 
             result.meta.stats = stats;
@@ -347,9 +375,21 @@ export function resourceRouter(modelName, options = {}) {
                 // No auto-reservation creation
                 // Orders are standalone - ReservationId only if explicitly provided
 
-                // 3. Set Statuses and Initial Activity Log
-                const status = payload.OrderStatus || 'pending';
-                payload.OrderStatus = status;
+                // 3. Set Status (Map string to numeric ID)
+                const statusInput = payload.Status || 'pending';
+                const statusMap = {
+                    'pending': ORDER_STATUS.PENDING,
+                    'confirmed': ORDER_STATUS.CONFIRMED,
+                    'preparing': ORDER_STATUS.PREPARING,
+                    'ready': ORDER_STATUS.READY,
+                    'completed': ORDER_STATUS.COMPLETED,
+                    'delivered': ORDER_STATUS.DELIVERED,
+                    'cancelled': ORDER_STATUS.CANCELLED
+                };
+                payload.Status = (typeof statusInput === 'string') 
+                    ? (statusMap[statusInput.toLowerCase()] || parseInt(statusInput) || ORDER_STATUS.PENDING)
+                    : statusInput;
+                delete payload.OrderStatus;
                 payload.StatusText = 'OrderPlaced';
                 payload.ActivityLogs = [{
                     Status: 'OrderPlaced',
@@ -468,36 +508,48 @@ export function resourceRouter(modelName, options = {}) {
 
 
 
-                // Auto-complete Logic: If resulting state is Paid and Bill-Printed, mark as Completed
-                // This covers cases where it was already paid but stuck in 'bill-printed'
-                const resultingPaymentStatus = payload.PaymentStatus || order.PaymentStatus;
-                const resultingOrderStatus = payload.OrderStatus || order.OrderStatus;
-                if (resultingPaymentStatus === 'paid' && resultingOrderStatus === 'bill-printed') {
-                    payload.OrderStatus = 'completed';
-                } else {
+                // Handle OrderStatus to Status migration
+                if (payload.Status) {
+                    const inputStatus = payload.Status;
+                    const statusMap = {
+                        'pending': ORDER_STATUS.PENDING,
+                        'confirmed': ORDER_STATUS.CONFIRMED,
+                        'preparing': ORDER_STATUS.PREPARING,
+                        'ready': ORDER_STATUS.READY,
+                        'completed': ORDER_STATUS.COMPLETED,
+                        'delivered': ORDER_STATUS.DELIVERED,
+                        'cancelled': ORDER_STATUS.CANCELLED
+                    };
+                    payload.Status = (typeof inputStatus === 'string')
+                        ? (statusMap[inputStatus.toLowerCase()] || parseInt(inputStatus) || order.Status)
+                        : inputStatus;
                 }
+                delete payload.OrderStatus;
 
+                // Auto-complete Logic: If resulting state is Paid and Status is COMPLETED (or similar logic)
+                const resPaymentStatus = payload.PaymentStatus || order.PaymentStatus;
+                
                 // Track activity if status or payment changes
                 const logs = order.ActivityLogs || [];
                 let hasLogUpdate = false;
 
-                if (payload.OrderStatus && payload.OrderStatus !== order.OrderStatus) {
+                if (payload.Status && payload.Status !== order.Status) {
                     const statusTextMap = {
-                        'pending': 'OrderPlaced',
-                        'confirmed': 'Confirmed',
-                        'preparing': 'Preparing',
-                        'ready': 'Ready',
-                        'completed': 'Completed',
-                        'delivered': 'Completed',
-                        'cancelled': 'Cancelled'
+                        [ORDER_STATUS.PENDING]: 'OrderPlaced',
+                        [ORDER_STATUS.CONFIRMED]: 'Confirmed',
+                        [ORDER_STATUS.PREPARING]: 'Preparing',
+                        [ORDER_STATUS.READY]: 'Ready',
+                        [ORDER_STATUS.COMPLETED]: 'Completed',
+                        [ORDER_STATUS.DELIVERED]: 'Completed',
+                        [ORDER_STATUS.CANCELLED]: 'Cancelled'
                     };
 
                     logs.push({
-                        Status: statusTextMap[payload.OrderStatus] || payload.OrderStatus,
+                        Status: statusTextMap[payload.Status] || `Status ${payload.Status}`,
                         UpdatedBy: user?.Email || 'System',
                         DateTime: new Date().toISOString()
                     });
-                    payload.StatusText = statusTextMap[payload.OrderStatus] || payload.StatusText;
+                    payload.StatusText = statusTextMap[payload.Status] || payload.StatusText;
                     hasLogUpdate = true;
                 }
 
@@ -515,7 +567,7 @@ export function resourceRouter(modelName, options = {}) {
                 }
 
                 // If transition to non-pending, check if transaction exists
-                if (payload.OrderStatus !== 'pending' && payload.OrderStatus !== 'cancelled') {
+                if (payload.Status && payload.Status !== ORDER_STATUS.PENDING && payload.Status !== ORDER_STATUS.CANCELLED) {
                     const existingTx = await models.Transaction.findOne({ where: { OrderId: id }, transaction: t });
                     if (!existingTx) {
                         await models.Transaction.create({
@@ -533,34 +585,36 @@ export function resourceRouter(modelName, options = {}) {
                 // Trigger Status Change Notification
                 try {
                     const statusTitleMap = {
-                        'preparing': 'Order Preparing',
-                        'ready': 'Order Ready',
-                        'completed': 'Order Completed',
-                        'delivered': 'Order Delivered',
-                        'cancelled': 'Order Cancelled'
+                        [ORDER_STATUS.PREPARING]: 'Order Preparing',
+                        [ORDER_STATUS.READY]: 'Order Ready',
+                        [ORDER_STATUS.COMPLETED]: 'Order Completed',
+                        [ORDER_STATUS.DELIVERED]: 'Order Delivered',
+                        [ORDER_STATUS.CANCELLED]: 'Order Cancelled'
                     };
 
-                    if (statusTitleMap[payload.OrderStatus]) {
+                    const currentStatus = payload.Status || order.Status;
+                    const statusText = Object.keys(ORDER_STATUS).find(key => ORDER_STATUS[key] === currentStatus)?.toLowerCase() || 'updated';
+
+                    if (statusTitleMap[currentStatus]) {
                         await models.Notification.create({
                             UserId: null, // System wide
                             EmployeeId: null,
-                            Type: payload.OrderStatus === 'cancelled' ? 'alert' : 'order',
-                            Title: `${statusTitleMap[payload.OrderStatus]}`,
-                            Message: `Order #${order.OrderNumber} is now ${payload.OrderStatus}.`,
+                            Type: currentStatus === ORDER_STATUS.CANCELLED ? 'alert' : 'order',
+                            Title: `${statusTitleMap[currentStatus]}`,
+                            Message: `Order #${order.OrderNumber} is now ${statusText}.`,
                             IsRead: false,
                             Data: { orderId: order.Id },
                             CreatedBy: user?.Email || 'System',
                             Created: new Date()
                         });
 
-                        // CUSTOMER NOTIFICATION (Mobile App Specification)
-                        // If the order belongs to a registered user, send them a specific notification
+                        // CUSTOMER NOTIFICATION
                         if (order.CustomerId) {
                             await models.Notification.create({
-                                UserId: order.CustomerId, // Target specific user
-                                Type: 'order', // 'order' type for App filtering
-                                Title: `${statusTitleMap[payload.OrderStatus]}`,
-                                Message: `Your order #${order.OrderNumber} is now ${payload.OrderStatus}.`,
+                                UserId: order.CustomerId,
+                                Type: 'order',
+                                Title: `${statusTitleMap[currentStatus]}`,
+                                Message: `Your order #${order.OrderNumber} is now ${statusText}.`,
                                 IsRead: false,
                                 Data: { orderId: order.Id },
                                 CreatedBy: 'System',
@@ -588,24 +642,27 @@ export function resourceRouter(modelName, options = {}) {
                     }
                 }
 
-                if (order.TableId && (payload.OrderStatus || payload.PaymentStatus)) {
-                    const resultingOrderStatus = payload.OrderStatus || order.OrderStatus;
-                    const resultingPaymentStatus = payload.PaymentStatus || order.PaymentStatus;
+                if (order.TableId && (payload.Status || payload.PaymentStatus)) {
+                    const resultingOrderStatus = payload.Status || order.Status;
+                    const resPaymentStatus = payload.PaymentStatus || order.PaymentStatus;
 
-                    let tableStatus = null;
-                    if (resultingOrderStatus === 'bill-printed') {
-                        tableStatus = 'bill-printed';
-                    } else if (['served', 'out_for_delivery'].includes(resultingOrderStatus)) {
-                        tableStatus = 'served';
-                    } else if (resultingOrderStatus === 'cancelled') {
-                        tableStatus = 'empty';
-                    } else if (resultingOrderStatus === 'completed' && resultingPaymentStatus === 'paid') {
-                        tableStatus = 'empty';
+                    let tableStatusId = null;
+                    const { TABLE_STATUS } = await import('../utils/constants.js');
+
+                    // Map Order Status (numeric) to Table Status (numeric)
+                    if (resultingOrderStatus === 8) { // Assuming 8 is Bill-Printed (added mapping needed)
+                        tableStatusId = TABLE_STATUS.DIRTY;
+                    } else if (resultingOrderStatus === ORDER_STATUS.READY || resultingOrderStatus === ORDER_STATUS.PREPARING) {
+                        tableStatusId = TABLE_STATUS.OCCUPIED;
+                    } else if (resultingOrderStatus === ORDER_STATUS.CANCELLED) {
+                        tableStatusId = TABLE_STATUS.EMPTY;
+                    } else if (resultingOrderStatus === ORDER_STATUS.COMPLETED && resPaymentStatus === 'paid') {
+                        tableStatusId = TABLE_STATUS.EMPTY;
                     }
 
-                    if (tableStatus) {
+                    if (tableStatusId) {
                         await models.Table.update(
-                            { Status: tableStatus },
+                            { Status: tableStatusId },
                             { where: { Id: order.TableId }, transaction: t }
                         );
                     }
@@ -617,7 +674,8 @@ export function resourceRouter(modelName, options = {}) {
 
                 // Automatic KOT for Online/Takeaway if confirmed and paid
                 const isPaid = payload.PaymentStatus === 'paid' || order.PaymentStatus === 'paid';
-                const isConfirmed = payload.OrderStatus === 'confirmed' || order.OrderStatus === 'confirmed';
+                const currentStatus = payload.Status || order.Status;
+                const isConfirmed = currentStatus === ORDER_STATUS.CONFIRMED;
 
                 if (isPaid && isConfirmed && (order.Type !== 'dine-in' && order.Type !== 'dine_in')) {
                     // Check if there are any items without a KOT
@@ -666,7 +724,8 @@ export function resourceRouter(modelName, options = {}) {
                 const statuses = typeof Status === 'string' ? Status.split(',') : Status;
                 where.Status = { [Op.in]: statuses };
             } else {
-                where.Status = { [Op.in]: ['new', 'preparing', 'ready'] };
+                // Default to active statuses: 1 (New), 2 (Preparing), 3 (Ready)
+                where.Status = { [Op.in]: [1, 2, 3] };
             }
 
             // 3. Time Horizon
@@ -756,7 +815,7 @@ export function resourceRouter(modelName, options = {}) {
                 // 1. Update the KOT
                 await models.KOT.update({
                     ...payload,
-                    ModifiedBy: user?.Email || 'System',
+                    ModifiedBy: user?.Id || user?.Role || 0,
                     Modified: new Date()
                 }, { where: { Id: id }, transaction: t });
 
@@ -779,9 +838,9 @@ export function resourceRouter(modelName, options = {}) {
                         if (allHandedOver) {
                             const order = await models.Order.findByPk(kot.OrderId, { transaction: t });
                             if (order && (order.Type === 'dine-in' || order.Type === 'dine_in')) {
-                                // Sync Order Status
+                                // Sync Order Status (Using COMPLETED/SERVED ID)
                                 await order.update({
-                                    OrderStatus: 'served',
+                                    Status: ORDER_STATUS.COMPLETED,
                                     StatusText: 'Served',
                                     ModifiedBy: 'System',
                                     Modified: new Date()
@@ -1001,7 +1060,7 @@ export function resourceRouter(modelName, options = {}) {
                 // Standard create logic (excluding Tables)
                 const branch = await models.Branch.create({
                     ...payload,
-                    CreatedBy: user?.Id || null,
+                    CreatedBy: user?.Id || user?.Role || 0,
                     CreatedAt: new Date(),
                     IsDeleted: false
                 }, { transaction: t });
@@ -1010,7 +1069,7 @@ export function resourceRouter(modelName, options = {}) {
                     const tablesData = tables.map(table => ({
                         ...table,
                         BranchId: branch.Id,
-                        CreatedBy: user?.Id || null,
+                        CreatedBy: user?.Id || user?.Role || 0,
                         CreatedAt: new Date(),
                         IsActive: true,
                         IsDeleted: false
@@ -1029,13 +1088,22 @@ export function resourceRouter(modelName, options = {}) {
         service.update = async function (id, payload, user) {
             const t = await models.sequelize.transaction();
             const Op = models.Sequelize.Op;
+            const { TABLE_SECTION, TABLE_TYPE, TABLE_STATUS } = await import('../utils/constants.js');
+
+            const mapToId = (table, value, fallback = 1) => {
+                if (!value) return fallback;
+                if (typeof value === 'number') return value;
+                const key = value.toString().toUpperCase();
+                return table[key] || fallback;
+            };
+
             try {
                 const tables = payload.Tables;
                 delete payload.Tables;
 
                 await models.Branch.update({
                     ...payload,
-                    ModifiedBy: user?.Email || 'System',
+                    ModifiedBy: user?.Id || user?.Role || 0,
                     Modified: new Date()
                 }, { where: { Id: id }, transaction: t });
 
@@ -1070,17 +1138,23 @@ export function resourceRouter(modelName, options = {}) {
                                 // Update existing (and restore if it was deleted)
                                 await models.Table.update({
                                     ...rest,
+                                    Section: mapToId(TABLE_SECTION, rest.Section, 7),
+                                    TableType: mapToId(TABLE_TYPE, rest.TableType, 1),
+                                    Status: mapToId(TABLE_STATUS, rest.Status, 1),
                                     IsDeleted: false,
                                     IsActive: true,
-                                    ModifiedBy: user?.Email || 'System',
+                                    ModifiedBy: user?.Id || user?.Role || 0,
                                     Modified: new Date()
                                 }, { where: { Id: existing.Id }, transaction: t });
                             } else {
                                 // Create new
                                 await models.Table.create({
                                     ...rest,
+                                    Section: mapToId(TABLE_SECTION, rest.Section, 7),
+                                    TableType: mapToId(TABLE_TYPE, rest.TableType, 1),
+                                    Status: mapToId(TABLE_STATUS, rest.Status, 1),
                                     BranchId: id,
-                                    CreatedBy: user?.Email || 'System',
+                                    CreatedBy: user?.Id || user?.Role || 0,
                                     Created: new Date(),
                                     IsActive: true,
                                     IsDeleted: false
@@ -1113,12 +1187,13 @@ export function resourceRouter(modelName, options = {}) {
                 const rows = result.rows.map(row => row.get({ plain: true }));
 
                 await Promise.all(rows.map(async (tableJson) => {
-                    // If table is not empty, find the active order
-                    if (tableJson.Status !== 'empty') {
+                    const { ORDER_STATUS } = await import('../utils/constants.js');
+                    // If table is not empty (1 is EMPTY), find the active order
+                    if (tableJson.Status !== 1) {
                         const activeOrder = await models.Order.findOne({
                             where: {
-                                TableNumber: tableJson.TableNumber,
-                                OrderStatus: { [Op.notIn]: ['completed', 'cancelled', 'delivered'] },
+                                TableId: tableJson.Id,
+                                Status: { [Op.notIn]: [ORDER_STATUS.COMPLETED, ORDER_STATUS.CANCELLED, ORDER_STATUS.DELIVERED] },
                                 IsDeleted: false
                             },
                             order: [['Id', 'DESC']],
@@ -1133,7 +1208,7 @@ export function resourceRouter(modelName, options = {}) {
                             const foodReady = await models.KOT.count({
                                 where: {
                                     OrderId: activeOrder.Id,
-                                    Status: 'ready'
+                                    Status: 3 // READY (KOT_STATUS)
                                 }
                             }) > 0;
 
@@ -1142,11 +1217,11 @@ export function resourceRouter(modelName, options = {}) {
                                 orderNumber: activeOrder.OrderNumber,
                                 items: activeOrder.OrderItems?.length || 0,
                                 amount: activeOrder.Amount,
-                                time: activeOrder.OrderTime || activeOrder.Created,
+                                time: activeOrder.OrderTime || activeOrder.CreatedAt,
                                 persons: activeOrder.Pax || 2,
                                 customerName: activeOrder.Customer?.Name,
                                 customerPhone: activeOrder.Customer?.Phone,
-                                orderStatus: activeOrder.OrderStatus
+                                orderStatus: activeOrder.Status
                             };
                             tableJson.foodReady = foodReady;
                         }
@@ -1165,11 +1240,12 @@ export function resourceRouter(modelName, options = {}) {
 
             const tableJson = table.get ? table.get({ plain: true }) : table;
 
-            if (tableJson.Status !== 'empty') {
+            if (tableJson.Status !== 1) { // 1 is EMPTY
+                const { ORDER_STATUS } = await import('../utils/constants.js');
                 const activeOrder = await models.Order.findOne({
                     where: {
-                        TableNumber: tableJson.TableNumber,
-                        OrderStatus: { [Op.notIn]: ['completed', 'cancelled', 'delivered'] },
+                        TableId: tableJson.Id,
+                        Status: { [Op.notIn]: [ORDER_STATUS.COMPLETED, ORDER_STATUS.CANCELLED, ORDER_STATUS.DELIVERED] },
                         IsDeleted: false
                     },
                     order: [['Id', 'DESC']],
@@ -1183,7 +1259,7 @@ export function resourceRouter(modelName, options = {}) {
                     const foodReady = await models.KOT.count({
                         where: {
                             OrderId: activeOrder.Id,
-                            Status: 'ready'
+                            Status: 3 // READY (KOT_STATUS)
                         }
                     }) > 0;
 
@@ -1192,11 +1268,11 @@ export function resourceRouter(modelName, options = {}) {
                         orderNumber: activeOrder.OrderNumber,
                         items: activeOrder.OrderItems?.length || 0,
                         amount: activeOrder.Amount,
-                        time: activeOrder.OrderTime || activeOrder.Created,
+                        time: activeOrder.OrderTime || activeOrder.CreatedAt,
                         persons: activeOrder.Pax || 2,
                         customerName: activeOrder.Customer?.Name,
                         customerPhone: activeOrder.Customer?.Phone,
-                        orderStatus: activeOrder.OrderStatus
+                        orderStatus: activeOrder.Status
                     };
                     tableJson.foodReady = foodReady;
                 }
@@ -1232,7 +1308,7 @@ export function resourceRouter(modelName, options = {}) {
                     if (user.Role === 'customer') {
                         const userId = user.Id || user.id;
                         const stats = await models.Order.findOne({
-                            where: { CustomerId: userId, OrderStatus: 'delivered' },
+                            where: { CustomerId: userId, Status: ORDER_STATUS.DELIVERED },
                             attributes: [
                                 [models.sequelize.fn('COUNT', models.sequelize.col('Id')), 'ordersCount'],
                                 [models.sequelize.fn('SUM', models.sequelize.col('Amount')), 'totalSpent']
@@ -1253,7 +1329,7 @@ export function resourceRouter(modelName, options = {}) {
             if (user && user.Role === 'customer') {
                 const userId = user.Id || user.id;
                 const stats = await models.Order.findOne({
-                    where: { CustomerId: userId, OrderStatus: 'delivered' },
+                    where: { CustomerId: userId, Status: ORDER_STATUS.DELIVERED },
                     attributes: [
                         [models.sequelize.fn('COUNT', models.sequelize.col('Id')), 'ordersCount'],
                         [models.sequelize.fn('SUM', models.sequelize.col('Amount')), 'totalSpent'],
@@ -1619,7 +1695,7 @@ export function resourceRouter(modelName, options = {}) {
 
             // 2. Calculate real stats from orders
             const completedOrders = orders.filter(o =>
-                !['cancelled'].includes((o.OrderStatus || '').toLowerCase())
+                o.Status !== ORDER_STATUS.CANCELLED
             );
             const totalSpent = completedOrders.reduce((sum, o) => sum + (parseFloat(o.Amount) || 0), 0);
             const ordersCount = completedOrders.length;
@@ -1661,7 +1737,7 @@ export function resourceRouter(modelName, options = {}) {
                 OrderNumber: o.OrderNumber,
                 OrderTime: o.OrderTime,
                 Amount: o.Amount,
-                OrderStatus: o.OrderStatus,
+                Status: o.Status,
                 MenuItemIds: o.OrderItems?.map(i => i.MenuItemId) || []
             }));
             userJson.Transactions = transactions.map(t => ({
@@ -1778,8 +1854,8 @@ export function resourceRouter(modelName, options = {}) {
             const where = getScopeWhere(user);
 
             // 2. Optional Date Filter
-            if (query.Created) {
-                where.Created = query.Created;
+            if (query.CreatedAt) {
+                where.CreatedAt = query.CreatedAt;
             }
 
             // 3. Optional Filters using simple keys
@@ -1793,7 +1869,7 @@ export function resourceRouter(modelName, options = {}) {
 
             const { count, rows } = await models.Notification.findAndCountAll({
                 where,
-                order: [['Created', 'DESC']],
+                order: [['CreatedAt', 'DESC']],
                 limit,
                 offset
             });

@@ -9,7 +9,8 @@ export const ORDER_STATUS = {
     PREPARING: 3,
     READY: 4,
     CANCELLED: 5,
-    CONFIRMED: 6
+    CONFIRMED: 6,
+    PENDING: 7,
 };
 
 export const ORDER_TYPE = {
@@ -62,6 +63,31 @@ export const NOTIFICATION_TYPE = {
     ALERT: 3
 };
 
+export const TABLE_SECTION = {
+    'A/C SECTION': 1,
+    'NON A/C SECTION': 2,
+    'BAR SECTION': 3,
+    'OUTDOOR': 4,
+    'PRIVATE DINING': 5,
+    'VIP': 6,
+    'MAIN HALL': 7
+};
+
+export const TABLE_TYPE = {
+    'STANDARD': 1,
+    'VIP': 2,
+    'BOOTH': 3,
+    'LONG': 4
+};
+
+export const TABLE_STATUS = {
+    'EMPTY': 1,
+    'BOOKED': 2,
+    'Ready': 3,
+    'RUNNING': 5,
+    'SERVED': 6
+};
+
 export default {
     ORDER_STATUS,
     ORDER_TYPE,
@@ -70,5 +96,8 @@ export default {
     KOT_STATUS,
     RESERVATION_STATUS,
     USER_ROLE,
-    NOTIFICATION_TYPE
+    NOTIFICATION_TYPE,
+    TABLE_STATUS,
+    TABLE_SECTION,
+    TABLE_TYPE
 };

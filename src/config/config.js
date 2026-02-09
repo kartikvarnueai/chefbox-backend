@@ -28,7 +28,7 @@ export default {
             message: process.env.RATE_LIMIT_MESSAGE || 'Too many requests, please try again later.'
         },
         cors: {
-            origin: process.env.NODE_ENV === 'production'
+            origin: process.env.ENVIRONMENT_NODE_ENV === 'production'
                 ? (process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : false)
                 : '*', // Allow all in dev
             credentials: process.env.CORS_CREDENTIALS === 'true' || false
