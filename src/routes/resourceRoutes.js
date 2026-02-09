@@ -7,7 +7,7 @@ import { internalCreateKOT } from '../controllers/orderController.js';
 
 // Note: Authentication removed for development. Re-enable for production.
 import { authenticateAny } from '../middlewares/authMiddleware.js';
-import { ORDER_STATUS, ORDER_TYPE } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, ORDER_STATUS_MAP, ORDER_TYPE_MAP, PAYMENT_STATUS_MAP, TABLE_SECTION_MAP, TABLE_TYPE_MAP, TABLE_STATUS_MAP, ORDER_STATUS_LOG_LABELS, NOTIFICATION_TYPE } from '../utils/constants.js';
 
 // Search Configurations for different models
 const SEARCH_CONFIGS = {
@@ -94,7 +94,7 @@ export function resourceRouter(modelName, options = {}) {
                 // 2. Create Address
                 const newAddress = await models.UserAddress.create({
                     ...payload,
-                    CreatedBy: user?.Email || 'System'
+                    CreatedBy: user?.Id || -1, // Use integer ID or -1 for System
                 }, { transaction: t });
 
                 // 3. Sync to User if Default
@@ -188,25 +188,22 @@ export function resourceRouter(modelName, options = {}) {
                 const statuses = typeof statusInput === 'string'
                     ? statusInput.split(',')
                     : (Array.isArray(statusInput) ? statusInput : [statusInput]);
-                
-                // Map frontend status labels back to numeric IDs
-                const statusMap = {
-                    'pending': ORDER_STATUS.PENDING,
-                    'confirmed': ORDER_STATUS.CONFIRMED,
-                    'preparing': ORDER_STATUS.PREPARING,
-                    'ready': ORDER_STATUS.READY,
-                    'completed': ORDER_STATUS.COMPLETED,
-                    'delivered': ORDER_STATUS.DELIVERED,
-                    'cancelled': ORDER_STATUS.CANCELLED
-                };
 
+                // Map frontend status labels back to numeric IDs
                 const statusIds = statuses.map(s => {
-                    const mapped = typeof s === 'string' ? statusMap[s.toLowerCase()] : s;
+                    const mapped = typeof s === 'string' ? ORDER_STATUS_MAP[s.toLowerCase()] : s;
                     return mapped !== undefined ? mapped : s;
                 });
 
                 modifiedQuery.Status = { [Op.in]: statusIds };
                 delete modifiedQuery.OrderStatus;
+            }
+
+            // 1b. Payment Status Mapping
+            if (modifiedQuery.PaymentStatus) {
+                if (typeof modifiedQuery.PaymentStatus === 'string') {
+                    modifiedQuery.PaymentStatus = PAYMENT_STATUS_MAP[modifiedQuery.PaymentStatus.toLowerCase()] || modifiedQuery.PaymentStatus;
+                }
             }
 
             // 2. Type (Multi-select support)
@@ -367,7 +364,7 @@ export function resourceRouter(modelName, options = {}) {
 
                 // 1. Auto-generate OrderNumber if missing
                 if (!payload.OrderNumber) {
-                    const result = await models.sequelize.query("SELECT nextval('order_number_seq') as val", { type: 'SELECT' });
+                    const result = await models.sequelize.query("SELECT nextval('\"Cb_Order_Number_Seq\"') as val", { type: 'SELECT' });
                     const seq = result[0].val;
                     payload.OrderNumber = `ORD-${String(seq)}`; // e.g., ORD-10001
                 }
@@ -377,25 +374,30 @@ export function resourceRouter(modelName, options = {}) {
 
                 // 3. Set Status (Map string to numeric ID)
                 const statusInput = payload.Status || 'pending';
-                const statusMap = {
-                    'pending': ORDER_STATUS.PENDING,
-                    'confirmed': ORDER_STATUS.CONFIRMED,
-                    'preparing': ORDER_STATUS.PREPARING,
-                    'ready': ORDER_STATUS.READY,
-                    'completed': ORDER_STATUS.COMPLETED,
-                    'delivered': ORDER_STATUS.DELIVERED,
-                    'cancelled': ORDER_STATUS.CANCELLED
-                };
-                payload.Status = (typeof statusInput === 'string') 
-                    ? (statusMap[statusInput.toLowerCase()] || parseInt(statusInput) || ORDER_STATUS.PENDING)
+                payload.Status = (typeof statusInput === 'string')
+                    ? (ORDER_STATUS_MAP[statusInput.toLowerCase()] || parseInt(statusInput) || ORDER_STATUS.PENDING)
                     : statusInput;
                 delete payload.OrderStatus;
+
+                // 3a. Set Type (Map string to numeric ID)
+                if (payload.Type) {
+                    if (typeof payload.Type === 'string') {
+                        payload.Type = ORDER_TYPE_MAP[payload.Type.toLowerCase()] || payload.Type;
+                    }
+                }
                 payload.StatusText = 'OrderPlaced';
                 payload.ActivityLogs = [{
                     Status: 'OrderPlaced',
                     UpdatedBy: user?.Email || 'System',
                     DateTime: new Date().toISOString()
                 }];
+
+                // 3b. Set PaymentStatus
+                if (payload.PaymentStatus) {
+                    if (typeof payload.PaymentStatus === 'string') {
+                        payload.PaymentStatus = PAYMENT_STATUS_MAP[payload.PaymentStatus.toLowerCase()] || payload.PaymentStatus;
+                    }
+                }
 
                 // Add audit - Use OrderTime if provided, otherwise current timestamp
                 payload.CreatedBy = user?.Id || null;
@@ -463,14 +465,14 @@ export function resourceRouter(modelName, options = {}) {
                 }
 
                 // 5. Create Transaction for non-pending orders
-                if (status !== 'pending' && status !== 'cancelled') {
+                if (statusInput !== 'pending' && statusInput !== 'cancelled') {
                     await models.Transaction.create({
                         OrderId: order.Id,
-                        Amount: order.Amount,
-                        Type: 'Payment',
-                        PaymentMethod: order.PaymentMethod || 'cash',
-                        Date: new Date().toISOString().split('T')[0],
-                        StatusText: 'Completed',
+                        Amount: payload.Amount || order.Amount,
+                        Type: 1, // TRANSACTION_TYPE.PAYMENT
+                        PaymentMethod: 1, // Default to CASH (1)
+                        Status: 1, // TRANSACTION_STATUS.COMPLETED
+                        Date: new Date().toISOString(),
                         CreatedBy: user?.Id || null,
                         CreatedAt: payload.CreatedAt
                     }, { transaction: t });
@@ -482,7 +484,7 @@ export function resourceRouter(modelName, options = {}) {
                 try {
                     await models.Notification.create({
                         UserId: null, // System wide
-                        Type: 'order',
+                        Type: NOTIFICATION_TYPE.ORDER,
                         Title: `New ${payload.Type === 'takeaway' ? 'Takeaway' : payload.Type === 'delivery' ? 'Delivery' : 'Dine-in'} Order`,
                         Message: `#${payload.OrderNumber} from ${payload.CustomerName || 'Guest'}. Amount: ₹${payload.Amount || 0}`,
                         IsRead: false,
@@ -511,51 +513,50 @@ export function resourceRouter(modelName, options = {}) {
                 // Handle OrderStatus to Status migration
                 if (payload.Status) {
                     const inputStatus = payload.Status;
-                    const statusMap = {
-                        'pending': ORDER_STATUS.PENDING,
-                        'confirmed': ORDER_STATUS.CONFIRMED,
-                        'preparing': ORDER_STATUS.PREPARING,
-                        'ready': ORDER_STATUS.READY,
-                        'completed': ORDER_STATUS.COMPLETED,
-                        'delivered': ORDER_STATUS.DELIVERED,
-                        'cancelled': ORDER_STATUS.CANCELLED
-                    };
                     payload.Status = (typeof inputStatus === 'string')
-                        ? (statusMap[inputStatus.toLowerCase()] || parseInt(inputStatus) || order.Status)
+                        ? (ORDER_STATUS_MAP[inputStatus.toLowerCase()] || parseInt(inputStatus) || order.Status)
                         : inputStatus;
                 }
                 delete payload.OrderStatus;
 
+                if (payload.Type) {
+                    const typeMap = { 'dine-in': 1, 'dine_in': 1, 'takeaway': 2, 'delivery': 3, 'online': 3 };
+                    if (typeof payload.Type === 'string') {
+                        payload.Type = typeMap[payload.Type.toLowerCase()] || payload.Type;
+                    }
+                }
+
+                if (payload.PaymentStatus) {
+                    const psMap = { 'pending': 1, 'paid': 2, 'failed': 3, 'refunded': 4 };
+                    if (typeof payload.PaymentStatus === 'string') {
+                        payload.PaymentStatus = psMap[payload.PaymentStatus.toLowerCase()] || payload.PaymentStatus;
+                    }
+                }
+
                 // Auto-complete Logic: If resulting state is Paid and Status is COMPLETED (or similar logic)
                 const resPaymentStatus = payload.PaymentStatus || order.PaymentStatus;
-                
+
                 // Track activity if status or payment changes
                 const logs = order.ActivityLogs || [];
                 let hasLogUpdate = false;
 
                 if (payload.Status && payload.Status !== order.Status) {
-                    const statusTextMap = {
-                        [ORDER_STATUS.PENDING]: 'OrderPlaced',
-                        [ORDER_STATUS.CONFIRMED]: 'Confirmed',
-                        [ORDER_STATUS.PREPARING]: 'Preparing',
-                        [ORDER_STATUS.READY]: 'Ready',
-                        [ORDER_STATUS.COMPLETED]: 'Completed',
-                        [ORDER_STATUS.DELIVERED]: 'Completed',
-                        [ORDER_STATUS.CANCELLED]: 'Cancelled'
-                    };
-
                     logs.push({
-                        Status: statusTextMap[payload.Status] || `Status ${payload.Status}`,
+                        Status: ORDER_STATUS_LOG_LABELS[payload.Status] || `Status ${payload.Status}`,
                         UpdatedBy: user?.Email || 'System',
                         DateTime: new Date().toISOString()
                     });
-                    payload.StatusText = statusTextMap[payload.Status] || payload.StatusText;
+                    payload.StatusText = ORDER_STATUS_LOG_LABELS[payload.Status] || payload.StatusText;
                     hasLogUpdate = true;
                 }
 
                 if (payload.PaymentStatus && payload.PaymentStatus !== order.PaymentStatus) {
+                    const psText = typeof payload.PaymentStatus === 'string'
+                        ? (payload.PaymentStatus.charAt(0).toUpperCase() + payload.PaymentStatus.slice(1))
+                        : (Object.keys(PAYMENT_STATUS).find(k => PAYMENT_STATUS[k] === payload.PaymentStatus) || payload.PaymentStatus);
+
                     logs.push({
-                        Status: `Payment${payload.PaymentStatus.charAt(0).toUpperCase() + payload.PaymentStatus.slice(1)}`,
+                        Status: `Payment${psText}`,
                         UpdatedBy: user?.Email || 'System',
                         DateTime: new Date().toISOString()
                     });
@@ -573,11 +574,12 @@ export function resourceRouter(modelName, options = {}) {
                         await models.Transaction.create({
                             OrderId: id,
                             Amount: payload.Amount || order.Amount,
-                            Type: 'Payment',
-                            PaymentMethod: payload.PaymentMethod || order.PaymentMethod || 'cash',
+                            Type: 1, // TRANSACTION_TYPE.PAYMENT
+                            PaymentMethod: 1, // Default to CASH (1)
+                            Status: 1, // TRANSACTION_STATUS.COMPLETED
                             Date: new Date().toISOString(),
-                            StatusText: 'Completed',
-                            CreatedBy: user?.Email || 'System'
+                            CreatedBy: user?.Id || null,
+                            CreatedAt: new Date().toISOString()
                         }, { transaction: t });
                     }
                 }
@@ -599,12 +601,12 @@ export function resourceRouter(modelName, options = {}) {
                         await models.Notification.create({
                             UserId: null, // System wide
                             EmployeeId: null,
-                            Type: currentStatus === ORDER_STATUS.CANCELLED ? 'alert' : 'order',
+                            Type: currentStatus === ORDER_STATUS.CANCELLED ? NOTIFICATION_TYPE.ALERT : NOTIFICATION_TYPE.ORDER,
                             Title: `${statusTitleMap[currentStatus]}`,
                             Message: `Order #${order.OrderNumber} is now ${statusText}.`,
                             IsRead: false,
                             Data: { orderId: order.Id },
-                            CreatedBy: user?.Email || 'System',
+                            CreatedBy: user?.Id || -1, // Use integer ID or -1 for System
                             Created: new Date()
                         });
 
@@ -612,12 +614,12 @@ export function resourceRouter(modelName, options = {}) {
                         if (order.CustomerId) {
                             await models.Notification.create({
                                 UserId: order.CustomerId,
-                                Type: 'order',
+                                Type: NOTIFICATION_TYPE.ORDER,
                                 Title: `${statusTitleMap[currentStatus]}`,
                                 Message: `Your order #${order.OrderNumber} is now ${statusText}.`,
                                 IsRead: false,
                                 Data: { orderId: order.Id },
-                                CreatedBy: 'System',
+                                CreatedBy: -1, // System
                                 Created: new Date()
                             });
                         }
@@ -650,17 +652,19 @@ export function resourceRouter(modelName, options = {}) {
                     const { TABLE_STATUS } = await import('../utils/constants.js');
 
                     // Map Order Status (numeric) to Table Status (numeric)
-                    if (resultingOrderStatus === 8) { // Assuming 8 is Bill-Printed (added mapping needed)
-                        tableStatusId = TABLE_STATUS.DIRTY;
+                    if (resultingOrderStatus === ORDER_STATUS.BILL_PRINTED) {
+                        tableStatusId = TABLE_STATUS.BILL_PRINTED;
+                    } else if (resultingOrderStatus === ORDER_STATUS.SERVED) {
+                        tableStatusId = TABLE_STATUS.SERVED;
                     } else if (resultingOrderStatus === ORDER_STATUS.READY || resultingOrderStatus === ORDER_STATUS.PREPARING) {
-                        tableStatusId = TABLE_STATUS.OCCUPIED;
+                        tableStatusId = TABLE_STATUS.RUNNING;
                     } else if (resultingOrderStatus === ORDER_STATUS.CANCELLED) {
                         tableStatusId = TABLE_STATUS.EMPTY;
-                    } else if (resultingOrderStatus === ORDER_STATUS.COMPLETED && resPaymentStatus === 'paid') {
+                    } else if (resultingOrderStatus === ORDER_STATUS.COMPLETED && (resPaymentStatus === 'paid' || resPaymentStatus === 2)) {
                         tableStatusId = TABLE_STATUS.EMPTY;
                     }
 
-                    if (tableStatusId) {
+                    if (tableStatusId !== null) {
                         await models.Table.update(
                             { Status: tableStatusId },
                             { where: { Id: order.TableId }, transaction: t }
@@ -673,7 +677,7 @@ export function resourceRouter(modelName, options = {}) {
                 payload.Modified = new Date().toISOString();
 
                 // Automatic KOT for Online/Takeaway if confirmed and paid
-                const isPaid = payload.PaymentStatus === 'paid' || order.PaymentStatus === 'paid';
+                const isPaid = payload.PaymentStatus === 2 || order.PaymentStatus === 2 || payload.PaymentStatus === 'paid' || order.PaymentStatus === 'paid';
                 const currentStatus = payload.Status || order.Status;
                 const isConfirmed = currentStatus === ORDER_STATUS.CONFIRMED;
 
@@ -842,14 +846,14 @@ export function resourceRouter(modelName, options = {}) {
                                 await order.update({
                                     Status: ORDER_STATUS.COMPLETED,
                                     StatusText: 'Served',
-                                    ModifiedBy: 'System',
+                                    ModifiedBy: -1, // System
                                     Modified: new Date()
                                 }, { transaction: t });
 
                                 // Sync Table Status
                                 if (order.TableId) {
                                     await models.Table.update(
-                                        { Status: 'served' },
+                                        { Status: TABLE_STATUS.SERVED },
                                         { where: { Id: order.TableId }, transaction: t }
                                     );
                                 } else if (order.TableNumber) {
@@ -859,7 +863,7 @@ export function resourceRouter(modelName, options = {}) {
                                         transaction: t
                                     });
                                     if (table) {
-                                        await table.update({ Status: 'served' }, { transaction: t });
+                                        await table.update({ Status: TABLE_STATUS.SERVED }, { transaction: t });
                                     }
                                 }
                             }
@@ -951,17 +955,17 @@ export function resourceRouter(modelName, options = {}) {
         const originalCreate = service.create;
 
         service.create = async function (payload, user) {
-            // 1. Check uniqueness if ID provided
-            if (payload.EmployeeId) {
+            // 1. Check uniqueness if employee number provided
+            if (payload.EmployeeNumber) {
                 const existing = await models.Employee.findOne({
                     where: {
-                        EmployeeId: payload.EmployeeId,
+                        EmployeeNumber: payload.EmployeeNumber,
                         IsDeleted: false
                     }
                 });
 
                 if (existing) {
-                    const error = new Error(`Employee ID '${payload.EmployeeId}' already exists.`);
+                    const error = new Error(`Employee Number '${payload.EmployeeNumber}' already exists.`);
                     error.status = 400;
                     throw error;
                 }
@@ -1060,7 +1064,7 @@ export function resourceRouter(modelName, options = {}) {
                 // Standard create logic (excluding Tables)
                 const branch = await models.Branch.create({
                     ...payload,
-                    CreatedBy: user?.Id || user?.Role || 0,
+                    CreatedBy: user?.Id || -1, // Use integer ID or -1 fallback
                     CreatedAt: new Date(),
                     IsDeleted: false
                 }, { transaction: t });
@@ -1069,7 +1073,7 @@ export function resourceRouter(modelName, options = {}) {
                     const tablesData = tables.map(table => ({
                         ...table,
                         BranchId: branch.Id,
-                        CreatedBy: user?.Id || user?.Role || 0,
+                        CreatedBy: user?.Id || -1,
                         CreatedAt: new Date(),
                         IsActive: true,
                         IsDeleted: false
@@ -1101,9 +1105,17 @@ export function resourceRouter(modelName, options = {}) {
                 const tables = payload.Tables;
                 delete payload.Tables;
 
+                // Clean up empty strings for integer fields (convert to null)
+                const integerFields = ['Specialization', 'ManagerId', 'SeatingCapacity'];
+                integerFields.forEach(field => {
+                    if (payload[field] === '' || payload[field] === null) {
+                        payload[field] = null;
+                    }
+                });
+
                 await models.Branch.update({
                     ...payload,
-                    ModifiedBy: user?.Id || user?.Role || 0,
+                    ModifiedBy: user?.Id || -1,
                     Modified: new Date()
                 }, { where: { Id: id }, transaction: t });
 
@@ -1143,7 +1155,7 @@ export function resourceRouter(modelName, options = {}) {
                                     Status: mapToId(TABLE_STATUS, rest.Status, 1),
                                     IsDeleted: false,
                                     IsActive: true,
-                                    ModifiedBy: user?.Id || user?.Role || 0,
+                                    ModifiedBy: user?.Id || -1,
                                     Modified: new Date()
                                 }, { where: { Id: existing.Id }, transaction: t });
                             } else {
@@ -1154,7 +1166,7 @@ export function resourceRouter(modelName, options = {}) {
                                     TableType: mapToId(TABLE_TYPE, rest.TableType, 1),
                                     Status: mapToId(TABLE_STATUS, rest.Status, 1),
                                     BranchId: id,
-                                    CreatedBy: user?.Id || user?.Role || 0,
+                                    CreatedBy: user?.Id || -1,
                                     Created: new Date(),
                                     IsActive: true,
                                     IsDeleted: false
@@ -1450,33 +1462,44 @@ export function resourceRouter(modelName, options = {}) {
                 delete payload.Password;
             }
 
-            // Auto-generate EmployeeId if not provided
-            if (!payload.EmployeeId) {
+            // Map frontend field names to model field names
+            if (payload.JoinDate && !payload.JoiningDate) {
+                payload.JoiningDate = payload.JoinDate;
+                delete payload.JoinDate;
+            }
+
+            // Ensure Branches is an array (for multi-branch assignment)
+            if (payload.Branches && !Array.isArray(payload.Branches)) {
+                payload.Branches = [payload.Branches];
+            }
+
+            // Auto-generate EmployeeNumber if not provided
+            if (!payload.EmployeeNumber) {
                 try {
-                    // Find the highest existing EmployeeId
+                    // Find the highest existing EmployeeNumber
                     const lastEmployee = await models.Employee.findOne({
                         where: {
-                            EmployeeId: { [Op.like]: 'EMP-%' }
+                            EmployeeNumber: { [Op.like]: 'EMP-%' }
                         },
                         order: [['Id', 'DESC']],
                         raw: true
                     });
 
                     let nextNumber = 1;
-                    if (lastEmployee && lastEmployee.EmployeeId) {
+                    if (lastEmployee && lastEmployee.EmployeeNumber) {
                         // Extract number from EMP-001 format
-                        const match = lastEmployee.EmployeeId.match(/EMP-(\d+)/);
+                        const match = lastEmployee.EmployeeNumber.match(/EMP-(\d+)/);
                         if (match) {
                             nextNumber = parseInt(match[1]) + 1;
                         }
                     }
 
-                    // Generate new EmployeeId with zero padding (EMP-001, EMP-002, etc.)
-                    payload.EmployeeId = `EMP-${String(nextNumber).padStart(3, '0')}`;
+                    // Generate new EmployeeNumber with zero padding (EMP-001, EMP-002, etc.)
+                    payload.EmployeeNumber = `EMP-${String(nextNumber).padStart(3, '0')}`;
                 } catch (e) {
-                    console.error('EmployeeId auto-generation error:', e);
+                    console.error('EmployeeNumber auto-generation error:', e);
                     // Fallback to timestamp-based ID if something goes wrong
-                    payload.EmployeeId = `EMP-${Date.now()}`;
+                    payload.EmployeeNumber = `EMP-${Date.now()}`;
                 }
             }
 
@@ -1486,12 +1509,12 @@ export function resourceRouter(modelName, options = {}) {
             try {
                 await models.Notification.create({
                     UserId: null, // System wide
-                    Type: 'system',
+                    Type: NOTIFICATION_TYPE.SYSTEM,
                     Title: 'New Employee Added',
                     Message: `New employee ${employee.Name} (${employee.EmployeeId}) joined the team.`,
                     IsRead: false,
                     Data: { employeeId: employee.Id },
-                    CreatedBy: 'System',
+                    CreatedBy: -1, // System
                     Created: new Date()
                 });
             } catch (e) { console.error('Employee notification error', e); }
@@ -1890,8 +1913,8 @@ export function resourceRouter(modelName, options = {}) {
             const [total, unread, today, thisWeek] = await Promise.all([
                 models.Notification.count({ where: baseWhere }),
                 models.Notification.count({ where: { ...baseWhere, IsRead: false } }),
-                models.Notification.count({ where: { ...baseWhere, Created: { [Op.gte]: startOfDay } } }),
-                models.Notification.count({ where: { ...baseWhere, Created: { [Op.gte]: startOfWeek } } })
+                models.Notification.count({ where: { ...baseWhere, CreatedAt: { [Op.gte]: startOfDay } } }),
+                models.Notification.count({ where: { ...baseWhere, CreatedAt: { [Op.gte]: startOfWeek } } })
             ]);
             return { total, unread, today, thisWeek };
         };
@@ -1976,8 +1999,6 @@ export function resourceRouter(modelName, options = {}) {
     // GET /:id - Get single record by ID
     router.get('/:id', controller.get);
 
-    // ========== Write Operations (Protected) ==========
-
     // POST / - Create a new record
     router.post('/', controller.create);
 
@@ -2001,6 +2022,34 @@ export function resourceRouter(modelName, options = {}) {
 
     // DELETE /:id/permanent - Permanently delete a record
     router.delete('/:id/permanent', controller.hardDelete);
+
+    // Special handling for Table model: categorical mapping
+    if (modelName === 'Table') {
+        const originalCreate = service.create;
+        const originalUpdate = service.update;
+
+        const mapFields = (payload) => {
+            if (payload.Section && typeof payload.Section === 'string') {
+                payload.Section = TABLE_SECTION_MAP[payload.Section.toUpperCase()] || payload.Section;
+            }
+            if (payload.TableType && typeof payload.TableType === 'string') {
+                payload.TableType = TABLE_TYPE_MAP[payload.TableType.toUpperCase()] || payload.TableType;
+            }
+            if (payload.Status && typeof payload.Status === 'string') {
+                payload.Status = TABLE_STATUS_MAP[payload.Status.toUpperCase()] || payload.Status;
+            }
+        };
+
+        service.create = async function (payload, user) {
+            mapFields(payload);
+            return originalCreate.call(this, payload, user);
+        };
+
+        service.update = async function (id, payload, user) {
+            mapFields(payload);
+            return originalUpdate.call(this, id, payload, user);
+        };
+    }
 
     return router;
 }

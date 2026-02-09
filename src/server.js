@@ -20,7 +20,7 @@ async function start() {
             const modelsWithSchemas = Object.values(models.sequelize.models).map(m => `${m.name} (${m.options.schema || 'default'})`);
             console.log('Models and Schemas:', modelsWithSchemas.join(', '));
 
-            await models.sequelize.sync({ alter: false });
+            await models.sequelize.sync({ alter: true });
             console.log('Models synced');
         }
 

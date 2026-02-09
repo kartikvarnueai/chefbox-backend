@@ -232,12 +232,12 @@ export async function register(req, res, next) {
         try {
             await models.Notification.create({
                 UserId: null, // System wide
-                Type: 'customer',
+                Type: NOTIFICATION_TYPE.CUSTOMER,
                 Title: 'New User Registered',
                 Message: `${user.Name || user.Email} has registered.`,
                 IsRead: false,
                 Data: { userId: user.Id },
-                CreatedBy: 'System',
+                CreatedBy: -1, // System
                 Created: new Date()
             });
         } catch (e) { console.error('Registration notification error', e); }

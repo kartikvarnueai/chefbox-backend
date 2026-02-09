@@ -260,7 +260,7 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
 
     // If table is assigned, update table status to 'running'
     if (order.TableId) {
-        await models.Table.update({ Status: 2 }, { // Table Status Running/Seated
+        await models.Table.update({ Status: 5 }, { // TABLE_STATUS.RUNNING
             where: { Id: order.TableId },
             transaction: t
         });
@@ -399,7 +399,7 @@ export const placeOrder = async (req, res, next) => {
             // 1. Notify Admin/System (UserId: null)
             await models.Notification.create({
                 UserId: null,
-                Type: 1,
+                Type: NOTIFICATION_TYPE.ORDER,
                 Title: `New ${finalOrderData.Type} Order`,
                 Message: `Order #${order.OrderNumber} received from ${userName}.`,
                 IsRead: false,
@@ -409,7 +409,7 @@ export const placeOrder = async (req, res, next) => {
             // 2. Notify Customer (UserId: userId)
             await models.Notification.create({
                 UserId: userId,
-                Type: 1,
+                Type: NOTIFICATION_TYPE.ORDER,
                 Title: 'Order Placed Successfully',
                 Message: `We have received your order #${order.OrderNumber}. We will start preparing it soon!`,
                 IsRead: false,

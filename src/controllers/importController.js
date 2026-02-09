@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import { generateExcelTemplate } from '../utils/excelGenerator.js';
 import { validators } from '../utils/importValidators.js';
 import models from '../models/index.js';
+import { TABLE_STATUS } from '../utils/constants.js';
 
 const { MenuItem, Promotion, Category, sequelize } = models;
 
@@ -417,7 +418,7 @@ export const commitImport = async (req, res, next) => {
                         TableNumber: row.TableNumber,
                         SeatingCapacity: row.TableSeatingCapacity || 4,
                         TableType: row.TableType || 'Standard',
-                        Status: 'empty',
+                        Status: TABLE_STATUS.EMPTY,
                         IsActive: true
                     });
                 }

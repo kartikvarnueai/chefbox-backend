@@ -114,6 +114,7 @@ router.use('/admin-roles', resourceRouter('AdminRole'));
 
 router.use('/analytics', resourceRouter('Analytics'));
 router.use('/app-settings', resourceRouter('AppSettings'));
+router.use('/lookups', resourceRouter('Lookup'));
 
 // Audit Logs Stats
 router.get('/audit-logs/stats', dashboardController.getAuditStats);

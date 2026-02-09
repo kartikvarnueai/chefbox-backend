@@ -1,6 +1,6 @@
 import models from '../models/index.js';
 import { Op } from 'sequelize';
-import { ORDER_STATUS } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE, ORDER_TYPE_MAP, ORDER_TYPE_LABELS } from '../utils/constants.js';
 import { calculatePercentages } from '../utils/helpers.js';
 
 const { Order, Branch, MenuItem, User } = models;
@@ -283,16 +283,22 @@ export async function getSummary(req, res, next) {
         });
 
         // 7. Order Type Distribution
-        const typeMap = { delivery: 0, takeaway: 0, dine_in: 0, 'dine-in': 0, online: 0 };
+        const distributionMap = {
+            [ORDER_TYPE.DELIVERY]: 0,
+            [ORDER_TYPE.TAKEAWAY]: 0,
+            [ORDER_TYPE.DINE_IN]: 0
+        };
+
         orderTypeStats.forEach(s => {
-            const type = (s.type || '').toLowerCase();
-            typeMap[type] = parseInt(s.count || 0);
+            const typeId = typeof s.Type === 'string' ? ORDER_TYPE_MAP[s.Type.toLowerCase()] : s.Type;
+            if (distributionMap[typeId] !== undefined) {
+                distributionMap[typeId] += parseInt(s.count || 0);
+            }
         });
 
-        const onlineCount = typeMap.delivery + typeMap.online; // Group delivery & online
-        const takeaway = typeMap.takeaway;
-        const dineIn = typeMap.dine_in + typeMap['dine-in'];
-        const totalTypes = onlineCount + takeaway + dineIn || 1;
+        const onlineCount = distributionMap[ORDER_TYPE.DELIVERY];
+        const takeaway = distributionMap[ORDER_TYPE.TAKEAWAY];
+        const dineIn = distributionMap[ORDER_TYPE.DINE_IN];
         const [onlinePct, takeawayPct, dineInPct] = calculatePercentages([onlineCount, takeaway, dineIn]);
 
         const orderTypeDistribution = [
@@ -367,15 +373,10 @@ async function getTopMenuItemsFallback(branchFilter) {
 }
 
 // Helper: Format order type
-function formatOrderType(type) {
-    if (!type) return 'Dine-in';
-    const typeMap = {
-        'delivery': 'Online',
-        'takeaway': 'Takeaway',
-        'dine_in': 'Dine-in',
-        'dine-in': 'Dine-in'
-    };
-    return typeMap[type.toLowerCase()] || type;
+function formatOrderType(typeOrId) {
+    if (!typeOrId) return ORDER_TYPE_LABELS[ORDER_TYPE.DINE_IN];
+    const typeId = typeof typeOrId === 'string' ? ORDER_TYPE_MAP[typeOrId.toLowerCase()] : typeOrId;
+    return ORDER_TYPE_LABELS[typeId] || ORDER_TYPE_LABELS[ORDER_TYPE.DINE_IN];
 }
 
 // Helper: Format time ago
@@ -415,10 +416,10 @@ export async function getAuditStats(req, res, next) {
             col: 'Cb_AuditLog_UserId'
         });
 
-        // Activity Overview Breakdown
+        // Activity Overview Breakdown - Group by Action since Status doesn't exist in AuditLog
         const breakdown = await AuditLog.findAll({
-            attributes: ['Status', [models.sequelize.fn('COUNT', models.sequelize.col('Id')), 'count']],
-            group: ['Status']
+            attributes: ['Action', [models.sequelize.fn('COUNT', models.sequelize.col('Id')), 'count']],
+            group: ['Action']
         });
 
         const stats = {

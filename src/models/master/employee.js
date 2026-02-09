@@ -11,6 +11,12 @@ export default (sequelize, DataTypes) => {
             allowNull: true,
             field: 'Cb_Employee_BranchId'
         },
+        Branches: {
+            type: DataTypes.ARRAY(DataTypes.INTEGER),
+            allowNull: true,
+            defaultValue: [],
+            field: 'Cb_Employee_Branches'
+        },
         RoleId: {
             type: DataTypes.INTEGER,
             allowNull: true,

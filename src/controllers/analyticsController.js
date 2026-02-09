@@ -1,6 +1,6 @@
 import models from '../models/index.js';
 import { Op, col, fn, literal } from 'sequelize';
-import { ORDER_STATUS, USER_ROLE, ORDER_TYPE } from '../utils/constants.js';
+import { ORDER_STATUS, USER_ROLE, ORDER_TYPE, ORDER_TYPE_MAP, ORDER_TYPE_LABELS, PROMOTION_STATUS } from '../utils/constants.js';
 import { calculatePercentages } from '../utils/helpers.js';
 
 const { Order, Branch, MenuItem, Customer, OrderItem, Employee, User, Table, Category } = models;
@@ -137,29 +137,29 @@ export async function getCustomerAnalytics(req, res, next) {
         // 1. Total Customers (All time)
         const totalCustomers = await User.count({
             where: {
-                Cb_User_IsDeleted: false,
-                Cb_User_Role_Lookup_Id: USER_ROLE.CUSTOMER // Filter by role ID
+                IsDeleted: false,
+                Role: USER_ROLE.CUSTOMER // Filter by role ID
             }
         });
 
         // 2. New Customers (in period)
         const newCustomers = await User.count({
             where: {
-                Cb_User_IsDeleted: false,
-                Cb_User_Role_Lookup_Id: USER_ROLE.CUSTOMER,
-                Cb_User_CreatedAt: { [Op.gte]: start }
+                IsDeleted: false,
+                Role: USER_ROLE.CUSTOMER,
+                CreatedAt: { [Op.gte]: start }
             }
         });
 
         // 3. Active Customers (ordered in period)
         // We use the Orders table to find customers who placed an order in the period
-        // Note: Check if Order model uses CustomerId or UserId. Assuming migration implies logic shift or consistent IDs.
-        // If Order still links to "CustomerId", we assume it refers to the User ID now.
+        // Note: Order model uses CustomerId, counts distinct customers who ordered in period
         const activeCustomersCount = await Order.count({
-            col: 'Cb_Order_UserId', // Updated to Cb_Order_UserId
+            distinct: true,
+            col: 'CustomerId',
             where: {
-                Cb_Order_CreatedAt: { [Op.gte]: start },
-                Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
+                CreatedAt: { [Op.gte]: start },
+                Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
             }
         });
 
@@ -170,9 +170,9 @@ export async function getCustomerAnalytics(req, res, next) {
 
         const prevNewCustomers = await User.count({
             where: {
-                Cb_User_IsDeleted: false,
-                Cb_User_Role_Lookup_Id: USER_ROLE.CUSTOMER,
-                Cb_User_CreatedAt: {
+                IsDeleted: false,
+                Role: USER_ROLE.CUSTOMER,
+                CreatedAt: {
                     [Op.gte]: prevStart,
                     [Op.lt]: start
                 }
@@ -186,10 +186,10 @@ export async function getCustomerAnalytics(req, res, next) {
         // 5. Tier Distribution
         // Logic: Platinum > 15000, Gold > 10000, Silver > 5000, else Bronze
         const allCustomers = await User.findAll({
-            attributes: ['Cb_User_TotalSpent', 'Cb_User_Tier_Lookup_Id'],
+            attributes: ['TotalSpent', 'TierId'],
             where: {
-                Cb_User_IsDeleted: false,
-                Cb_User_Role_Lookup_Id: USER_ROLE.CUSTOMER
+                IsDeleted: false,
+                Role: USER_ROLE.CUSTOMER
             },
             raw: true
         });
@@ -268,7 +268,7 @@ export async function getSalesAnalytics(req, res, next) {
 
         // Use Postgres to_char for correct grouping
         const trendQuery = `
-            SELECT to_char("Cb_Order_CreatedAt", :dateFormat) as date, COALESCE(SUM("Cb_Order_Amount"), 0) as revenue, COUNT("Id") as orders
+            SELECT to_char("Cb_Order_CreatedAt", :dateFormat) as date, COALESCE(SUM("Cb_Order_Amount"), 0) as revenue, COUNT("Cb_Order_Id") as orders
             FROM public."Cb_Orders"
             WHERE "Cb_Order_IsDeleted" = false AND "Cb_Order_CreatedAt" >= :startStr AND "Cb_Order_CreatedAt" <= :endStr
             ${branchId ? `AND "Cb_Order_BranchId" = :branchId` : ''}
@@ -281,9 +281,9 @@ export async function getSalesAnalytics(req, res, next) {
             models.sequelize.query(`
                 SELECT
                     (SELECT COALESCE(SUM("Cb_Order_Amount"), 0) FROM public."Cb_Orders" WHERE "Cb_Order_IsDeleted" = false AND "Cb_Order_CreatedAt" >= :startStr AND "Cb_Order_CreatedAt" <= :endStr AND "Cb_Order_Status" != :cancelled ${branchId ? `AND "Cb_Order_BranchId" = :branchId` : ''}) as "currentRevenue",
-                    (SELECT COUNT("Id") FROM public."Cb_Orders" WHERE "Cb_Order_IsDeleted" = false AND "Cb_Order_CreatedAt" >= :startStr AND "Cb_Order_CreatedAt" <= :endStr ${branchId ? `AND "Cb_Order_BranchId" = :branchId` : ''}) as "currentOrders",
+                    (SELECT COUNT("Cb_Order_Id") FROM public."Cb_Orders" WHERE "Cb_Order_IsDeleted" = false AND "Cb_Order_CreatedAt" >= :startStr AND "Cb_Order_CreatedAt" <= :endStr ${branchId ? `AND "Cb_Order_BranchId" = :branchId` : ''}) as "currentOrders",
                     (SELECT COALESCE(SUM("Cb_Order_Amount"), 0) FROM public."Cb_Orders" WHERE "Cb_Order_IsDeleted" = false AND "Cb_Order_CreatedAt" >= :prevStartStr AND "Cb_Order_CreatedAt" <= :prevEndStr AND "Cb_Order_Status" != :cancelled ${branchId ? `AND "Cb_Order_BranchId" = :branchId` : ''}) as "prevRevenue",
-                    (SELECT COUNT("Id") FROM public."Cb_Orders" WHERE "Cb_Order_IsDeleted" = false AND "Cb_Order_CreatedAt" >= :prevStartStr AND "Cb_Order_CreatedAt" <= :prevEndStr ${branchId ? `AND "Cb_Order_BranchId" = :branchId` : ''}) as "prevOrders"
+                    (SELECT COUNT("Cb_Order_Id") FROM public."Cb_Orders" WHERE "Cb_Order_IsDeleted" = false AND "Cb_Order_CreatedAt" >= :prevStartStr AND "Cb_Order_CreatedAt" <= :prevEndStr ${branchId ? `AND "Cb_Order_BranchId" = :branchId` : ''}) as "prevOrders"
             `, {
                 replacements: { startStr, endStr, prevStartStr, prevEndStr, branchId: parseInt(branchId), cancelled: ORDER_STATUS.CANCELLED },
                 type: models.sequelize.QueryTypes.SELECT
@@ -293,29 +293,29 @@ export async function getSalesAnalytics(req, res, next) {
             Order.findAll({
                 attributes: [
                     [col('Branch.Cb_Branch_Name'), 'branch'],
-                    [fn('SUM', col('Cb_Order_Amount')), 'revenue'],
-                    [fn('COUNT', col('Order.Id')), 'orders']
+                    [fn('SUM', col('Amount')), 'revenue'],
+                    [fn('COUNT', col('Order.Cb_Order_Id')), 'orders']
                 ],
                 include: [{ model: Branch, attributes: [] }],
                 where: {
                     ...branchFilter,
-                    Cb_Order_CreatedAt: { [Op.between]: [startStr, endStr] },
-                    Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
+                    CreatedAt: { [Op.between]: [startStr, endStr] },
+                    Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
                 },
-                group: ['Branch.Id', 'Branch.Cb_Branch_Name'],
-                order: [[fn('SUM', col('Cb_Order_Amount')), 'DESC']],
+                group: ['Branch.Cb_Branch_Id', 'Branch.Cb_Branch_Name'],
+                order: [[fn('SUM', col('Amount')), 'DESC']],
                 raw: true
             }),
 
             // 3. Top Products
             models.sequelize.query(`
-                SELECT mi."Cb_MenuItem_Name" as product, COUNT(oi."Id") as units, COALESCE(SUM(oi."Cb_OrderItem_TotalPrice"), 0) as revenue
+                SELECT mi."Cb_MenuItem_Name" as product, COUNT(oi."Cb_OrderItem_Id") as units, COALESCE(SUM(oi."Cb_OrderItem_TotalPrice"), 0) as revenue
                 FROM public."Cb_OrderItems" oi
-                JOIN public."Cb_MenuItems" mi ON oi."Cb_OrderItem_MenuItemId" = mi."Id"
-                JOIN public."Cb_Orders" o ON oi."Cb_OrderItem_OrderId" = o."Id"
+                JOIN public."Cb_MenuItems" mi ON oi."Cb_OrderItem_MenuItemId" = mi."Cb_MenuItem_Id"
+                JOIN public."Cb_Orders" o ON oi."Cb_OrderItem_OrderId" = o."Cb_Order_Id"
                 WHERE o."Cb_Order_IsDeleted" = false AND o."Cb_Order_CreatedAt" >= :startStr AND o."Cb_Order_CreatedAt" <= :endStr
                 ${branchId ? `AND o."Cb_Order_BranchId" = :branchId` : ''}
-                GROUP BY mi."Id", mi."Cb_MenuItem_Name"
+                GROUP BY mi."Cb_MenuItem_Id", mi."Cb_MenuItem_Name"
                 ORDER BY revenue DESC LIMIT 10
             `, {
                 replacements: { startStr, endStr, branchId: parseInt(branchId) },
@@ -545,9 +545,9 @@ export async function getOrderTypeAnalytics(req, res, next) {
 
         // Post-processing helpers
         const formatType = (t) => {
-            if (!t) return 'Dine-In';
-            const map = { 'dine_in': 'Dine-In', 'dine-in': 'Dine-In', 'takeaway': 'Takeaway', 'delivery': 'Delivery' };
-            return map[t.toLowerCase()] || 'Dine-In';
+            if (!t) return ORDER_TYPE_LABELS[ORDER_TYPE.DINE_IN];
+            const typeId = typeof t === 'string' ? ORDER_TYPE_MAP[t.toLowerCase()] : t;
+            return ORDER_TYPE_LABELS[typeId] || ORDER_TYPE_LABELS[ORDER_TYPE.DINE_IN];
         };
 
         const calcChange = (curr, prev) => {
@@ -557,14 +557,21 @@ export async function getOrderTypeAnalytics(req, res, next) {
 
         // 1 & 2. Summary Formatting
         const getSummary = (stats) => {
-            const result = { totalOrders: 0, dineIn: { count: 0, revenue: 0 }, takeaway: { count: 0, revenue: 0 }, delivery: { count: 0, revenue: 0 } };
-            stats.forEach(s => {
-                const type = (s.Type || '').toLowerCase();
-                const key = (type === 'dine_in' || type === 'dine-in') ? 'dineIn' :
-                    (type === 'delivery' || type === 'online') ? 'delivery' :
-                        type;
+            const result = {
+                totalOrders: 0,
+                dineIn: { count: 0, revenue: 0 },
+                takeaway: { count: 0, revenue: 0 },
+                delivery: { count: 0, revenue: 0 }
+            };
 
-                if (result[key]) {
+            stats.forEach(s => {
+                const typeId = typeof s.Type === 'string' ? ORDER_TYPE_MAP[s.Type.toLowerCase()] : s.Type;
+
+                const key = typeId === ORDER_TYPE.DINE_IN ? 'dineIn' :
+                    typeId === ORDER_TYPE.TAKEAWAY ? 'takeaway' :
+                        typeId === ORDER_TYPE.DELIVERY ? 'delivery' : null;
+
+                if (key && result[key]) {
                     result[key].count += parseInt(s.count);
                     result[key].revenue += parseFloat(s.revenue || 0);
                     result.totalOrders += parseInt(s.count);
@@ -680,36 +687,36 @@ export async function getOrderPricingAnalytics(req, res, next) {
 
         const whereCurrent = {
             ...branchFilter,
-            Cb_Order_CreatedAt: { [Op.between]: [start, end] },
-            Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
-            Cb_Order_IsDeleted: false
+            CreatedAt: { [Op.between]: [start, end] },
+            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
+            IsDeleted: false
         };
 
         const wherePrevious = {
             ...branchFilter,
-            Cb_Order_CreatedAt: { [Op.between]: [prevStart, prevEnd] },
-            Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
-            Cb_Order_IsDeleted: false
+            CreatedAt: { [Op.between]: [prevStart, prevEnd] },
+            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
+            IsDeleted: false
         };
 
         // 1. KPI Cards Support
         const [currentStats, previousStats] = await Promise.all([
             Order.findOne({
                 attributes: [
-                    [fn('COUNT', col('Id')), 'totalOrders'],
-                    [fn('SUM', col('Cb_Order_Amount')), 'totalRevenue'],
-                    [fn('AVG', col('Cb_Order_Amount')), 'avgOrderValue'],
-                    [fn('MIN', col('Cb_Order_Amount')), 'minOrder'],
-                    [fn('MAX', col('Cb_Order_Amount')), 'maxOrder']
+                    [fn('COUNT', col('Cb_Order_Id')), 'totalOrders'],
+                    [fn('SUM', col('Amount')), 'totalRevenue'],
+                    [fn('AVG', col('Amount')), 'avgOrderValue'],
+                    [fn('MIN', col('Amount')), 'minOrder'],
+                    [fn('MAX', col('Amount')), 'maxOrder']
                 ],
                 where: whereCurrent,
                 raw: true
             }),
             Order.findOne({
                 attributes: [
-                    [fn('COUNT', col('Id')), 'totalOrders'],
-                    [fn('SUM', col('Cb_Order_Amount')), 'totalRevenue'],
-                    [fn('AVG', col('Cb_Order_Amount')), 'avgOrderValue']
+                    [fn('COUNT', col('Cb_Order_Id')), 'totalOrders'],
+                    [fn('SUM', col('Amount')), 'totalRevenue'],
+                    [fn('AVG', col('Amount')), 'avgOrderValue']
                 ],
                 where: wherePrevious,
                 raw: true
@@ -995,21 +1002,21 @@ export async function getEmployeeAnalytics(req, res, next) {
         // 2. New Employees (Joined in period)
         const newEmployees = await Employee.count({
             where: {
-                Cb_Employee_IsDeleted: false,
-                Cb_Employee_JoinDate: { [Op.gte]: start }
+                IsDeleted: false,
+                JoiningDate: { [Op.gte]: start }
             }
         });
 
         // 3. Role Distribution
         const employees = await Employee.findAll({
-            attributes: [['Cb_Employee_Role_Lookup_Id', 'Role']],
-            where: { Cb_Employee_IsDeleted: false },
+            attributes: ['RoleId'],
+            where: { IsDeleted: false },
             raw: true
         });
 
         const roles = {};
         employees.forEach(e => {
-            const role = e.Role || 'Unassigned';
+            const role = e.RoleId || 'Unassigned';
             roles[role] = (roles[role] || 0) + 1;
         });
 
@@ -1051,9 +1058,9 @@ export async function getPromotionAnalytics(req, res, next) {
 
         const activeOffers = await models.Promotion.count({
             where: {
-                Cb_Promotion_IsDeleted: false,
-                Cb_Promotion_IsActive: true,
-                Cb_Promotion_ValidTill: { [Op.gte]: new Date() }
+                IsDeleted: false,
+                Status: PROMOTION_STATUS.ACTIVE, // Use Status field instead of IsActive
+                ValidTill: { [Op.gte]: new Date() }
             }
         });
 

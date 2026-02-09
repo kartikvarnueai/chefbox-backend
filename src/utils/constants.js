@@ -11,12 +11,62 @@ export const ORDER_STATUS = {
     CANCELLED: 5,
     CONFIRMED: 6,
     PENDING: 7,
+    SERVED: 8,
+    BILL_PRINTED: 9
+};
+
+export const ORDER_STATUS_MAP = {
+    'pending': ORDER_STATUS.PENDING,
+    'confirmed': ORDER_STATUS.CONFIRMED,
+    'preparing': ORDER_STATUS.PREPARING,
+    'ready': ORDER_STATUS.READY,
+    'completed': ORDER_STATUS.COMPLETED,
+    'delivered': ORDER_STATUS.DELIVERED,
+    'cancelled': ORDER_STATUS.CANCELLED,
+    'served': ORDER_STATUS.SERVED,
+    'bill-printed': ORDER_STATUS.BILL_PRINTED
+};
+
+export const ORDER_STATUS_LOG_LABELS = {
+    [ORDER_STATUS.PENDING]: 'OrderPlaced',
+    [ORDER_STATUS.CONFIRMED]: 'Confirmed',
+    [ORDER_STATUS.PREPARING]: 'Preparing',
+    [ORDER_STATUS.READY]: 'Ready',
+    [ORDER_STATUS.COMPLETED]: 'Completed',
+    [ORDER_STATUS.DELIVERED]: 'Completed',
+    [ORDER_STATUS.CANCELLED]: 'Cancelled'
 };
 
 export const ORDER_TYPE = {
     DINE_IN: 1,
     TAKEAWAY: 2,
     DELIVERY: 3
+};
+
+export const ORDER_TYPE_MAP = {
+    'dine-in': ORDER_TYPE.DINE_IN,
+    'dine_in': ORDER_TYPE.DINE_IN,
+    'takeaway': ORDER_TYPE.TAKEAWAY,
+    'delivery': ORDER_TYPE.DELIVERY,
+    'online': ORDER_TYPE.DELIVERY
+};
+
+export const ORDER_TYPE_LABELS = {
+    [ORDER_TYPE.DINE_IN]: 'Dine-In',
+    [ORDER_TYPE.TAKEAWAY]: 'Takeaway',
+    [ORDER_TYPE.DELIVERY]: 'Online'
+};
+
+export const ORDER_STATUS_DISPLAY_LABELS = {
+    [ORDER_STATUS.COMPLETED]: 'Completed',
+    [ORDER_STATUS.DELIVERED]: 'Delivered',
+    [ORDER_STATUS.PREPARING]: 'Preparing',
+    [ORDER_STATUS.READY]: 'Ready',
+    [ORDER_STATUS.CANCELLED]: 'Cancelled',
+    [ORDER_STATUS.CONFIRMED]: 'Confirmed',
+    [ORDER_STATUS.PENDING]: 'Pending',
+    [ORDER_STATUS.SERVED]: 'Served',
+    [ORDER_STATUS.BILL_PRINTED]: 'Bill Printed'
 };
 
 export const PAYMENT_STATUS = {
@@ -26,11 +76,25 @@ export const PAYMENT_STATUS = {
     REFUNDED: 4
 };
 
+export const PAYMENT_STATUS_MAP = {
+    'pending': PAYMENT_STATUS.PENDING,
+    'paid': PAYMENT_STATUS.PAID,
+    'failed': PAYMENT_STATUS.FAILED,
+    'refunded': PAYMENT_STATUS.REFUNDED
+};
+
 export const PAYMENT_METHOD = {
     CASH: 1,
     CARD: 2,
     UPI: 3,
     WALLET: 4
+};
+
+export const PAYMENT_METHOD_LABELS = {
+    [PAYMENT_METHOD.CASH]: 'Cash',
+    [PAYMENT_METHOD.CARD]: 'Credit/Debit Card',
+    [PAYMENT_METHOD.UPI]: 'UPI Payment',
+    [PAYMENT_METHOD.WALLET]: 'Digital Wallet'
 };
 
 export const KOT_STATUS = {
@@ -50,6 +114,13 @@ export const RESERVATION_STATUS = {
     NO_SHOW: 6
 };
 
+export const PROMOTION_STATUS = {
+    INACTIVE: 0,
+    ACTIVE: 1,
+    EXPIRED: 2,
+    CANCELLED: 3
+};
+
 export const USER_ROLE = {
     CUSTOMER: 1,
     STAFF: 2,
@@ -60,10 +131,30 @@ export const USER_ROLE = {
 export const NOTIFICATION_TYPE = {
     ORDER: 1,
     SYSTEM: 2,
-    ALERT: 3
+    ALERT: 3,
+    CUSTOMER: 4
 };
 
+// Table-related constants
 export const TABLE_SECTION = {
+    STANDARD: 7,
+    VIP: 1,
+    OUTDOOR: 2,
+    BAR: 3,
+    PRIVATE: 4,
+    PATIO: 5,
+    ROOFTOP: 6
+};
+
+export const TABLE_TYPE = {
+    STANDARD: 1,
+    SPECIAL: 2,
+    BOOTH: 3,
+    HIGH_TOP: 4,
+    COMMUNAL: 5
+};
+
+export const TABLE_SECTION_MAP = {
     'A/C SECTION': 1,
     'NON A/C SECTION': 2,
     'BAR SECTION': 3,
@@ -73,7 +164,7 @@ export const TABLE_SECTION = {
     'MAIN HALL': 7
 };
 
-export const TABLE_TYPE = {
+export const TABLE_TYPE_MAP = {
     'STANDARD': 1,
     'VIP': 2,
     'BOOTH': 3,
@@ -83,21 +174,71 @@ export const TABLE_TYPE = {
 export const TABLE_STATUS = {
     'EMPTY': 1,
     'BOOKED': 2,
-    'Ready': 3,
+    'READY': 3,
+    'BILL_PRINTED': 4,
     'RUNNING': 5,
     'SERVED': 6
 };
 
+export const TABLE_STATUS_MAP = {
+    'EMPTY': TABLE_STATUS.EMPTY,
+    'BOOKED': TABLE_STATUS.BOOKED,
+    'READY': TABLE_STATUS.READY,
+    'BILL_PRINTED': TABLE_STATUS.BILL_PRINTED,
+    'RUNNING': TABLE_STATUS.RUNNING,
+    'SERVED': TABLE_STATUS.SERVED
+};
+
+export const TRANSACTION_TYPE = {
+    PAYMENT: 1,
+    REFUND: 2,
+    VOID: 3
+};
+
+export const TRANSACTION_STATUS = {
+    COMPLETED: 1,
+    PENDING: 2,
+    FAILED: 3
+};
+
+export const REPORT_NAMES = {
+    'daily-sales-summary': 'Daily Sales Summary',
+    'order-summary': 'Order Summary',
+    'monthly-revenue': 'Monthly Revenue',
+    'sales-by-category': 'Sales by Category',
+    'payment-methods': 'Payment Methods',
+    'top-customers': 'Top Customer Report',
+    'customer-list': 'Customer List',
+    'order-types': 'Order Types',
+    'kitchen-performance': 'Kitchen Performance',
+    'delivery-times': 'Delivery Times',
+    'profit-&-loss': 'Profit & Loss',
+    'tax-summary': 'Tax Summary',
+    'expense-report': 'Expense Report',
+    'cash-flow': 'Cash Flow'
+};
+
 export default {
     ORDER_STATUS,
+    ORDER_STATUS_MAP,
+    ORDER_STATUS_LOG_LABELS,
+    ORDER_STATUS_DISPLAY_LABELS,
     ORDER_TYPE,
+    ORDER_TYPE_MAP,
+    ORDER_TYPE_LABELS,
     PAYMENT_STATUS,
+    PAYMENT_STATUS_MAP,
     PAYMENT_METHOD,
+    PAYMENT_METHOD_LABELS,
     KOT_STATUS,
     RESERVATION_STATUS,
     USER_ROLE,
     NOTIFICATION_TYPE,
     TABLE_STATUS,
-    TABLE_SECTION,
-    TABLE_TYPE
+    TABLE_STATUS_MAP,
+    TABLE_SECTION_MAP,
+    TABLE_TYPE_MAP,
+    TRANSACTION_TYPE,
+    TRANSACTION_STATUS,
+    REPORT_NAMES
 };

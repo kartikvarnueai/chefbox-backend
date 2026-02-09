@@ -1,6 +1,6 @@
 import models from '../models/index.js';
 import { Op } from 'sequelize';
-import { ORDER_STATUS, ORDER_TYPE, PAYMENT_METHOD } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE, PAYMENT_METHOD, USER_ROLE, ORDER_TYPE_MAP, ORDER_TYPE_LABELS, PAYMENT_METHOD_LABELS, REPORT_NAMES } from '../utils/constants.js';
 import path from 'path';
 import fs from 'fs';
 import { createObjectCsvWriter } from 'csv-writer';
@@ -557,7 +557,7 @@ const fetchReportDataInternal = async (reportType, dateRange, branch, extraParam
 
         case 'customer-list':
             const customerWhere = {
-                Role: 1, // UserRole.CUSTOMER
+                Role: USER_ROLE.CUSTOMER,
                 CreatedAt: { [Op.between]: [startDate, endDate] }
             };
 
@@ -617,18 +617,12 @@ const fetchReportDataInternal = async (reportType, dateRange, branch, extraParam
             const totalTypeRevenue = typeData.reduce((sum, item) => sum + parseFloat(item.get('revenue') || 0), 0);
             const totalTypeOrders = typeData.reduce((sum, item) => sum + parseInt(item.get('orders') || 0), 0);
 
-            const typeLabels = {
-                'dine_in': 'Dine-in',
-                'takeaway': 'Takeaway',
-                'delivery': 'Delivery',
-                'online': 'Online'
-            };
-
             tableData = typeData.map(item => {
-                const type = item.get('Type') || 'dine_in';
+                const type = item.get('Type');
+                const typeId = typeof type === 'string' ? ORDER_TYPE_MAP[type.toLowerCase()] : type;
                 const revenue = parseFloat(item.get('revenue') || 0);
                 return {
-                    type: typeLabels[type] || type.charAt(0).toUpperCase() + type.slice(1).replace('_', ' '),
+                    type: ORDER_TYPE_LABELS[typeId] || (typeof type === 'string' ? type.charAt(0).toUpperCase() + type.slice(1).replace('_', ' ') : `Type ${type}`),
                     revenue: `₹${revenue.toLocaleString()}`,
                     orders: parseInt(item.get('orders') || 0),
                     percentage: ((revenue / (totalTypeRevenue || 1)) * 100).toFixed(1)
@@ -683,25 +677,7 @@ export const exportReport = async (req, res, next) => {
             return res.status(404).json({ message: 'No data found for the selected period' });
         }
 
-        // Friendly Report Names Mapping
-        const reportNames = {
-            'daily-sales-summary': 'Daily Sales Summary',
-            'order-summary': 'Order Summary',
-            'monthly-revenue': 'Monthly Revenue',
-            'sales-by-category': 'Sales by Category',
-            'payment-methods': 'Payment Methods',
-            'top-customers': 'Top Customer Report',
-            'customer-list': 'Customer List',
-            'order-types': 'Order Types',
-            'kitchen-performance': 'Kitchen Performance',
-            'delivery-times': 'Delivery Times',
-            'profit-&-loss': 'Profit & Loss',
-            'tax-summary': 'Tax Summary',
-            'expense-report': 'Expense Report',
-            'cash-flow': 'Cash Flow'
-        };
-
-        const friendlyName = reportNames[reportType] || reportType.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        const friendlyName = REPORT_NAMES[reportType] || reportType.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
         let friendlyRange = dateRange;
         if (dateRange === 'today') friendlyRange = 'Today';
