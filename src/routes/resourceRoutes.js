@@ -7,7 +7,7 @@ import { internalCreateKOT } from '../controllers/orderController.js';
 
 // Note: Authentication removed for development. Re-enable for production.
 import { authenticateAny } from '../middlewares/authMiddleware.js';
-import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, ORDER_STATUS_MAP, ORDER_TYPE_MAP, PAYMENT_STATUS_MAP, PAYMENT_METHOD_MAP, TABLE_STATUS, TABLE_SECTION_MAP, TABLE_TYPE_MAP, TABLE_STATUS_MAP, ORDER_STATUS_LOG_LABELS, KOT_STATUS, KOT_STATUS_MAP, NOTIFICATION_TYPE } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, ORDER_STATUS_MAP, ORDER_TYPE_MAP, PAYMENT_STATUS_MAP, PAYMENT_METHOD_MAP, TABLE_STATUS, TABLE_SECTION_MAP, TABLE_TYPE_MAP, TABLE_STATUS_MAP, ORDER_STATUS_LOG_LABELS, KOT_STATUS, KOT_STATUS_MAP, NOTIFICATION_TYPE, USER_ROLE } from '../utils/constants.js';
 
 // Search Configurations for different models
 const SEARCH_CONFIGS = {
@@ -68,6 +68,62 @@ export function resourceRouter(modelName, options = {}) {
         searchConfig: SEARCH_CONFIGS[modelName]
     });
     const Op = models.Sequelize.Op;
+
+    // Special handling for User model: Role Mapping & Password Hashing
+    if (modelName === 'User') {
+        const originalCreate = service.create;
+        const originalUpdate = service.update;
+
+        service.create = async function (payload, user) {
+            // 1. Map Role (String -> Integer)
+            if (payload.Role) {
+                if (typeof payload.Role === 'string') {
+                    const roleKey = payload.Role.toUpperCase();
+                    // Default to CUSTOMER (1) if simple mapping fails, or check USER_ROLE
+                    payload.Role = USER_ROLE[roleKey] || (parseInt(payload.Role) || USER_ROLE.CUSTOMER);
+                }
+            } else {
+                payload.Role = USER_ROLE.CUSTOMER;
+            }
+
+            // 2. Hash Password if provided
+            if (payload.Password) {
+                const salt = await bcrypt.genSalt(10);
+                payload.PasswordHash = await bcrypt.hash(payload.Password, salt);
+                delete payload.Password;
+            }
+
+            // 3. Ensure essential fields (Name, Phone) - Model validates this but good to trim
+            if (payload.Name) payload.Name = payload.Name.trim();
+            if (payload.Phone) payload.Phone = payload.Phone.trim();
+
+            // 4. Default other fields to null if empty string (Postgres integer strictness)
+            ['Tier', 'Status', 'CreatedBy', 'ModifiedBy'].forEach(field => {
+                if (payload[field] === '') payload[field] = null;
+            });
+
+            return originalCreate.call(this, payload, user);
+        };
+
+        service.update = async function (id, payload, user) {
+            // 1. Map Role (String -> Integer)
+            if (payload.Role) {
+                if (typeof payload.Role === 'string') {
+                    const roleKey = payload.Role.toUpperCase();
+                    payload.Role = USER_ROLE[roleKey] || (parseInt(payload.Role) || undefined);
+                }
+            }
+
+            // 2. Hash Password if provided
+            if (payload.Password) {
+                const salt = await bcrypt.genSalt(10);
+                payload.PasswordHash = await bcrypt.hash(payload.Password, salt);
+                delete payload.Password;
+            }
+
+            return originalUpdate.call(this, id, payload, user);
+        };
+    }
 
     // Special handling for UserAddress: Single Default Enforcement & User Sync
     if (modelName === 'UserAddress') {
