@@ -7,7 +7,7 @@ import { internalCreateKOT } from '../controllers/orderController.js';
 
 // Note: Authentication removed for development. Re-enable for production.
 import { authenticateAny } from '../middlewares/authMiddleware.js';
-import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, ORDER_STATUS_MAP, ORDER_TYPE_MAP, PAYMENT_STATUS_MAP, TABLE_SECTION_MAP, TABLE_TYPE_MAP, TABLE_STATUS_MAP, ORDER_STATUS_LOG_LABELS, NOTIFICATION_TYPE } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, ORDER_STATUS_MAP, ORDER_TYPE_MAP, PAYMENT_STATUS_MAP, PAYMENT_METHOD_MAP, TABLE_STATUS, TABLE_SECTION_MAP, TABLE_TYPE_MAP, TABLE_STATUS_MAP, ORDER_STATUS_LOG_LABELS, KOT_STATUS, KOT_STATUS_MAP, NOTIFICATION_TYPE } from '../utils/constants.js';
 
 // Search Configurations for different models
 const SEARCH_CONFIGS = {
@@ -158,8 +158,8 @@ export function resourceRouter(modelName, options = {}) {
                 // 3. Perform Standard Update
                 await models.UserAddress.update({
                     ...payload,
-                    ModifiedBy: user?.Email || 'System',
-                    Modified: new Date()
+                    ModifiedBy: user?.Id || 1,
+                    ModifiedAt: new Date()
                 }, { where: { Id: id }, transaction: t });
 
                 await t.commit();
@@ -388,7 +388,7 @@ export function resourceRouter(modelName, options = {}) {
                 payload.StatusText = 'OrderPlaced';
                 payload.ActivityLogs = [{
                     Status: 'OrderPlaced',
-                    UpdatedBy: user?.Email || 'System',
+                    UpdatedBy: user?.Id || 1,
                     DateTime: new Date().toISOString()
                 }];
 
@@ -399,11 +399,24 @@ export function resourceRouter(modelName, options = {}) {
                     }
                 }
 
+                // 3c. Set PaymentMethod mapping
+                if (payload.PaymentMethod) {
+                    if (typeof payload.PaymentMethod === 'string') {
+                        payload.PaymentMethod = PAYMENT_METHOD_MAP[payload.PaymentMethod.toLowerCase()] || parseInt(payload.PaymentMethod) || payload.PaymentMethod;
+                    }
+                }
+
                 // Add audit - Use OrderTime if provided, otherwise current timestamp
                 payload.CreatedBy = user?.Id || null;
                 payload.CreatedAt = payload.OrderTime || payload.Created || new Date().toISOString();
                 delete payload.Created; // Cleanup
                 payload.IsDeleted = false;
+
+                // Ensure financial fields have defaults if missing (Dine-in floor view starts empty)
+                payload.Subtotal = payload.Subtotal || 0;
+                payload.Tax = payload.Tax || 0;
+                payload.Discount = payload.Discount || 0;
+                payload.Amount = payload.Amount || 0;
 
                 const order = await models.Order.create(payload, { transaction: t });
 
@@ -470,12 +483,21 @@ export function resourceRouter(modelName, options = {}) {
                         OrderId: order.Id,
                         Amount: payload.Amount || order.Amount,
                         Type: 1, // TRANSACTION_TYPE.PAYMENT
-                        PaymentMethod: 1, // Default to CASH (1)
+                        PaymentMethod: payload.PaymentMethod || 1, // Use mapped method or default to CASH (1)
                         Status: 1, // TRANSACTION_STATUS.COMPLETED
                         Date: new Date().toISOString(),
                         CreatedBy: user?.Id || null,
                         CreatedAt: payload.CreatedAt
                     }, { transaction: t });
+                }
+
+                // 6. Automatic KOT for Online/Takeaway if confirmed and paid
+                const isPaid = payload.PaymentStatus === PAYMENT_STATUS.PAID;
+                const isConfirmed = payload.Status === ORDER_STATUS.CONFIRMED;
+
+                if (isPaid && isConfirmed && payload.Type !== ORDER_TYPE.DINE_IN) {
+                    await internalCreateKOT(order.Id, null, order.SpecialInstructions, user, t);
+                    // internalCreateKOT updates order status to PREPARING
                 }
 
                 await t.commit();
@@ -511,25 +533,30 @@ export function resourceRouter(modelName, options = {}) {
 
 
                 // Handle OrderStatus to Status migration
-                if (payload.Status) {
-                    const inputStatus = payload.Status;
+                if (payload.Status || payload.OrderStatus) {
+                    const inputStatus = payload.Status || payload.OrderStatus;
                     payload.Status = (typeof inputStatus === 'string')
                         ? (ORDER_STATUS_MAP[inputStatus.toLowerCase()] || parseInt(inputStatus) || order.Status)
                         : inputStatus;
                 }
                 delete payload.OrderStatus;
 
+                // Handle PaymentMethod mapping
+                if (payload.PaymentMethod) {
+                    if (typeof payload.PaymentMethod === 'string') {
+                        payload.PaymentMethod = PAYMENT_METHOD_MAP[payload.PaymentMethod.toLowerCase()] || parseInt(payload.PaymentMethod) || payload.PaymentMethod;
+                    }
+                }
+
                 if (payload.Type) {
-                    const typeMap = { 'dine-in': 1, 'dine_in': 1, 'takeaway': 2, 'delivery': 3, 'online': 3 };
                     if (typeof payload.Type === 'string') {
-                        payload.Type = typeMap[payload.Type.toLowerCase()] || payload.Type;
+                        payload.Type = ORDER_TYPE_MAP[payload.Type.toLowerCase()] || payload.Type;
                     }
                 }
 
                 if (payload.PaymentStatus) {
-                    const psMap = { 'pending': 1, 'paid': 2, 'failed': 3, 'refunded': 4 };
                     if (typeof payload.PaymentStatus === 'string') {
-                        payload.PaymentStatus = psMap[payload.PaymentStatus.toLowerCase()] || payload.PaymentStatus;
+                        payload.PaymentStatus = PAYMENT_STATUS_MAP[payload.PaymentStatus.toLowerCase()] || payload.PaymentStatus;
                     }
                 }
 
@@ -543,7 +570,7 @@ export function resourceRouter(modelName, options = {}) {
                 if (payload.Status && payload.Status !== order.Status) {
                     logs.push({
                         Status: ORDER_STATUS_LOG_LABELS[payload.Status] || `Status ${payload.Status}`,
-                        UpdatedBy: user?.Email || 'System',
+                        UpdatedBy: user?.Id || 1,
                         DateTime: new Date().toISOString()
                     });
                     payload.StatusText = ORDER_STATUS_LOG_LABELS[payload.Status] || payload.StatusText;
@@ -557,7 +584,7 @@ export function resourceRouter(modelName, options = {}) {
 
                     logs.push({
                         Status: `Payment${psText}`,
-                        UpdatedBy: user?.Email || 'System',
+                        UpdatedBy: user?.Id || 1,
                         DateTime: new Date().toISOString()
                     });
                     hasLogUpdate = true;
@@ -575,7 +602,7 @@ export function resourceRouter(modelName, options = {}) {
                             OrderId: id,
                             Amount: payload.Amount || order.Amount,
                             Type: 1, // TRANSACTION_TYPE.PAYMENT
-                            PaymentMethod: 1, // Default to CASH (1)
+                            PaymentMethod: payload.PaymentMethod || order.PaymentMethod || 1, // Use mapped method or default to CASH (1)
                             Status: 1, // TRANSACTION_STATUS.COMPLETED
                             Date: new Date().toISOString(),
                             CreatedBy: user?.Id || null,
@@ -662,6 +689,8 @@ export function resourceRouter(modelName, options = {}) {
                         tableStatusId = TABLE_STATUS.EMPTY;
                     } else if (resultingOrderStatus === ORDER_STATUS.COMPLETED && (resPaymentStatus === 'paid' || resPaymentStatus === 2)) {
                         tableStatusId = TABLE_STATUS.EMPTY;
+                    } else if (resultingOrderStatus === ORDER_STATUS.CONFIRMED) {
+                        tableStatusId = TABLE_STATUS.BOOKED;
                     }
 
                     if (tableStatusId !== null) {
@@ -673,15 +702,15 @@ export function resourceRouter(modelName, options = {}) {
                 }
 
                 // Audit
-                payload.ModifiedBy = user?.Email || payload.ModifiedBy || null;
-                payload.Modified = new Date().toISOString();
+                payload.ModifiedBy = user?.Id || payload.ModifiedBy || 1;
+                payload.ModifiedAt = new Date();
 
                 // Automatic KOT for Online/Takeaway if confirmed and paid
-                const isPaid = payload.PaymentStatus === 2 || order.PaymentStatus === 2 || payload.PaymentStatus === 'paid' || order.PaymentStatus === 'paid';
+                const isPaid = payload.PaymentStatus === PAYMENT_STATUS.PAID || order.PaymentStatus === PAYMENT_STATUS.PAID;
                 const currentStatus = payload.Status || order.Status;
                 const isConfirmed = currentStatus === ORDER_STATUS.CONFIRMED;
 
-                if (isPaid && isConfirmed && (order.Type !== 'dine-in' && order.Type !== 'dine_in')) {
+                if (isPaid && isConfirmed && order.Type !== ORDER_TYPE.DINE_IN) {
                     // Check if there are any items without a KOT
                     const pendingItemsCount = await models.OrderItem.count({
                         where: { OrderId: id, KOTId: null },
@@ -817,6 +846,19 @@ export function resourceRouter(modelName, options = {}) {
             const t = await models.sequelize.transaction();
             try {
                 // 1. Update the KOT
+                // Ensure Status is mapped to integer if received as string
+                if (payload.Status && typeof payload.Status === 'string') {
+                    payload.Status = KOT_STATUS_MAP[payload.Status.toLowerCase()] || payload.Status;
+                }
+
+                // Handle PrepTime conversion (number of minutes to HH:mm:ss)
+                if (payload.PrepTime !== undefined && typeof payload.PrepTime === 'number') {
+                    const minutes = payload.PrepTime;
+                    const h = Math.floor(minutes / 60).toString().padStart(2, '0');
+                    const m = (minutes % 60).toString().padStart(2, '0');
+                    payload.PrepTime = `${h}:${m}:00`;
+                }
+
                 await models.KOT.update({
                     ...payload,
                     ModifiedBy: user?.Id || user?.Role || 0,
@@ -824,7 +866,7 @@ export function resourceRouter(modelName, options = {}) {
                 }, { where: { Id: id }, transaction: t });
 
                 // 2. Check if we need to sync Order/Table status
-                if (payload.Status === 'handed-over') {
+                if (payload.Status === KOT_STATUS.HANDED_OVER) {
                     const kot = await models.KOT.findByPk(id, { transaction: t });
                     if (kot && kot.OrderId) {
                         // Check all other KOTs for this order
@@ -837,11 +879,14 @@ export function resourceRouter(modelName, options = {}) {
                             transaction: t
                         });
 
-                        const allHandedOver = otherKots.every(k => k.Status === 'handed-over');
+                        const allHandedOver = otherKots.every(k => k.Status === KOT_STATUS.HANDED_OVER);
 
                         if (allHandedOver) {
                             const order = await models.Order.findByPk(kot.OrderId, { transaction: t });
-                            if (order && (order.Type === 'dine-in' || order.Type === 'dine_in')) {
+                            const orderType = order?.Type;
+                            const isDineIn = orderType === ORDER_TYPE.DINE_IN || orderType === 'dine-in' || orderType === 'dine_in';
+
+                            if (order && isDineIn) {
                                 // Sync Order Status (Using COMPLETED/SERVED ID)
                                 await order.update({
                                     Status: ORDER_STATUS.COMPLETED,
@@ -1515,7 +1560,7 @@ export function resourceRouter(modelName, options = {}) {
                     IsRead: false,
                     Data: { employeeId: employee.Id },
                     CreatedBy: -1, // System
-                    Created: new Date()
+                    CreatedAt: new Date()
                 });
             } catch (e) { console.error('Employee notification error', e); }
 

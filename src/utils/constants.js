@@ -97,12 +97,27 @@ export const PAYMENT_METHOD_LABELS = {
     [PAYMENT_METHOD.WALLET]: 'Digital Wallet'
 };
 
+export const PAYMENT_METHOD_MAP = {
+    'cash': PAYMENT_METHOD.CASH,
+    'card': PAYMENT_METHOD.CARD,
+    'upi': PAYMENT_METHOD.UPI,
+    'wallet': PAYMENT_METHOD.WALLET
+};
+
 export const KOT_STATUS = {
     NEW: 1,
     PREPARING: 2,
     READY: 3,
     SERVED: 4,
     HANDED_OVER: 5
+};
+
+export const KOT_STATUS_MAP = {
+    'new': KOT_STATUS.NEW,
+    'preparing': KOT_STATUS.PREPARING,
+    'ready': KOT_STATUS.READY,
+    'served': KOT_STATUS.SERVED,
+    'handed-over': KOT_STATUS.HANDED_OVER
 };
 
 export const RESERVATION_STATUS = {
@@ -231,6 +246,7 @@ export default {
     PAYMENT_METHOD,
     PAYMENT_METHOD_LABELS,
     KOT_STATUS,
+    KOT_STATUS_MAP,
     RESERVATION_STATUS,
     USER_ROLE,
     NOTIFICATION_TYPE,

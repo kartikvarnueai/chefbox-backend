@@ -1049,35 +1049,51 @@ export async function getEmployeeAnalytics(req, res, next) {
 export async function getPromotionAnalytics(req, res, next) {
     try {
         const { period = 'thisMonth' } = req.query;
-        const { start } = getDateRange(period);
+        // const { start } = getDateRange(period); // Not currently used for filtering but could be
 
         // 1. Summary Stats
         const totalPromotions = await models.Promotion.count({
-            where: { Cb_Promotion_IsDeleted: false }
+            where: { IsDeleted: false }
         });
 
         const activeOffers = await models.Promotion.count({
             where: {
                 IsDeleted: false,
-                Status: PROMOTION_STATUS.ACTIVE, // Use Status field instead of IsActive
+                Status: PROMOTION_STATUS.ACTIVE,
                 ValidTill: { [Op.gte]: new Date() }
             }
         });
 
-        const totalUsage = await models.Promotion.sum('Cb_Promotion_UsedCount', {
-            where: { Cb_Promotion_IsDeleted: false }
+        const totalUsage = await models.Promotion.sum('UsedCount', {
+            where: { IsDeleted: false }
         }) || 0;
 
-        const totalDiscount = await models.Promotion.sum('Cb_Promotion_TotalDiscountGiven', {
-            where: { Cb_Promotion_IsDeleted: false }
+        // Calculate total discount from Orders that used a promotion
+        const totalDiscount = await models.Order.sum('Discount', {
+            where: {
+                PromotionId: { [Op.ne]: null },
+                IsDeleted: false
+            }
         }) || 0;
 
         // 2. Top Performing Promotions
         const topPerforming = await models.Promotion.findAll({
-            where: { Cb_Promotion_IsDeleted: false, Cb_Promotion_IsActive: true },
-            order: [['Cb_Promotion_UsedCount', 'DESC']],
+            where: {
+                IsDeleted: false,
+                Status: PROMOTION_STATUS.ACTIVE
+            },
+            order: [['UsedCount', 'DESC']],
             limit: 5,
-            attributes: ['Id', ['Cb_Promotion_Title', 'Title'], ['Cb_Promotion_Code', 'Code'], ['Cb_Promotion_UsedCount', 'UsedCount'], ['Cb_Promotion_Discount', 'Discount'], ['Cb_Promotion_IsPercent', 'IsPercent'], ['Cb_Promotion_UsageLimit', 'UsageLimit'], ['Cb_Promotion_Status_Lookup_Id', 'StatusText']]
+            attributes: [
+                'Id',
+                'Title',
+                'Code',
+                'UsedCount',
+                'Discount',
+                'IsPercent',
+                'UsageLimit',
+                'Status'
+            ]
         });
 
         res.json({
@@ -1096,7 +1112,7 @@ export async function getPromotionAnalytics(req, res, next) {
                     usedCount: p.UsedCount,
                     discount: p.IsPercent ? `${p.Discount}%` : `₹${p.Discount}`,
                     usageLimit: p.UsageLimit,
-                    status: p.StatusText || 'active'
+                    status: p.Status === PROMOTION_STATUS.ACTIVE ? 'active' : 'inactive'
                 }))
             }
         });

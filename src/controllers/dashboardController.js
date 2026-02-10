@@ -418,7 +418,7 @@ export async function getAuditStats(req, res, next) {
 
         // Activity Overview Breakdown - Group by Action since Status doesn't exist in AuditLog
         const breakdown = await AuditLog.findAll({
-            attributes: ['Action', [models.sequelize.fn('COUNT', models.sequelize.col('Id')), 'count']],
+            attributes: ['Action', [models.sequelize.fn('COUNT', models.sequelize.col('Cb_AuditLog_Id')), 'count']],
             group: ['Action']
         });
 

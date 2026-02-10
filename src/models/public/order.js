@@ -69,12 +69,14 @@ export default (sequelize, DataTypes) => {
         },
         Subtotal: {
             type: DataTypes.DECIMAL(12, 2),
-            allowNull: false,
+            allowNull: true,
+            defaultValue: 0,
             field: 'Cb_Order_Subtotal'
         },
         Tax: {
             type: DataTypes.DECIMAL(12, 2),
-            allowNull: false,
+            allowNull: true,
+            defaultValue: 0,
             field: 'Cb_Order_Tax'
         },
         DeliveryFee: {
@@ -84,12 +86,14 @@ export default (sequelize, DataTypes) => {
         },
         Discount: {
             type: DataTypes.DECIMAL(12, 2),
-            allowNull: false,
+            allowNull: true,
+            defaultValue: 0,
             field: 'Cb_Order_Discount'
         },
         Amount: {
             type: DataTypes.DECIMAL(12, 2),
-            allowNull: false,
+            allowNull: true,
+            defaultValue: 0,
             field: 'Cb_Order_Amount'
         },
         DeliveryAddress: {

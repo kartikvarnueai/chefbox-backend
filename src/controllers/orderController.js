@@ -1,5 +1,5 @@
 import models from '../models/index.js';
-import { ORDER_STATUS, ORDER_TYPE, NOTIFICATION_TYPE } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE, ORDER_TYPE_MAP, NOTIFICATION_TYPE } from '../utils/constants.js';
 
 const Op = models.Sequelize.Op;
 /**
@@ -23,15 +23,20 @@ export const createDraft = async (req, res, next) => {
         const order = await models.Order.create({
             OrderNumber: orderNumber,
             CustomerId: CustomerId || null,
-            Type: ORDER_TYPE[String(Type).toUpperCase()] || 1,
+            // Use Type mapping if available, or fallback to integer
+            Type: typeof Type === 'number' ? Type : (ORDER_TYPE_MAP[String(Type).toLowerCase()] || ORDER_TYPE[String(Type).toUpperCase()] || 1),
             TableNumber: TableNumber || null,
             BranchId: BranchId || null,
-            Status: ORDER_STATUS.CONFIRMED, // Initial status for draft? or use a specific one
+            Subtotal: 0,
+            Tax: 0,
+            Discount: 0,
+            Amount: 0,
+            Status: ORDER_STATUS.PENDING, // Use PENDING for new drafts
             CreatedAt: new Date(),
             CreatedBy: req.user?.Id || 1,
             ActivityLogs: [{
                 Status: 'DraftCreated',
-                UpdatedBy: req.user?.Email || 'Admin',
+                UpdatedBy: req.user?.Id || 1,
                 DateTime: new Date().toISOString()
             }]
         });
@@ -254,8 +259,7 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
 
     await order.update({
         Subtotal: subtotal,
-        Amount: subtotal,
-        Status: ORDER_STATUS.PREPARING
+        Amount: subtotal
     }, { transaction: t });
 
     // If table is assigned, update table status to 'running'
@@ -346,7 +350,7 @@ export const placeOrder = async (req, res, next) => {
         const initialActivityLog = {
             Status: 'OrderPlaced',
             DateTime: new Date(),
-            UpdatedBy: userEmail
+            UpdatedBy: req.user?.Id || 1
         };
 
         // Extract MenuItem IDs for denormalized field
