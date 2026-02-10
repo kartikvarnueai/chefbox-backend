@@ -12,9 +12,16 @@ export default (sequelize, DataTypes) => {
             field: 'Cb_UserFavorite_UserId'
         },
         MenuItemId: {
-            type: DataTypes.INTEGER,
+            type: DataTypes.ARRAY(DataTypes.INTEGER),
             allowNull: true,
+            defaultValue: [],
             field: 'Cb_UserFavorite_MenuItemId'
+        },
+        BranchId: {
+            type: DataTypes.ARRAY(DataTypes.INTEGER),
+            allowNull: true,
+            defaultValue: [],
+            field: 'Cb_UserFavorite_BranchIds'
         },
         CreatedAt: {
             type: DataTypes.DATE,

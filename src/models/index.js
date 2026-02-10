@@ -124,8 +124,8 @@ models.User.hasMany(models.Transaction, { foreignKey: 'UserId', as: 'Transaction
 models.Transaction.belongsTo(models.User, { foreignKey: 'UserId', as: 'User' });
 
 // Favorites & Cart
-models.User.belongsToMany(models.MenuItem, { through: models.UserFavorite, foreignKey: 'UserId', as: 'FavoriteItems' });
-models.MenuItem.belongsToMany(models.User, { through: models.UserFavorite, foreignKey: 'MenuItemId', as: 'FavoritedBy' });
+// models.User.belongsToMany(models.MenuItem, { through: models.UserFavorite, foreignKey: 'UserId', as: 'FavoriteItems' });
+// models.MenuItem.belongsToMany(models.User, { through: models.UserFavorite, foreignKey: 'MenuItemId', as: 'FavoritedBy' });
 models.CartItem.belongsTo(models.MenuItem, { foreignKey: 'MenuItemId' });
 models.MenuItem.hasMany(models.CartItem, { foreignKey: 'MenuItemId' });
 models.CartItem.belongsTo(models.MenuItemVariant, { foreignKey: 'VariantId' });
