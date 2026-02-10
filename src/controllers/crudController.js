@@ -118,7 +118,8 @@ export function makeController(service) {
                 }
 
                 // Add audit fields
-                payload.ModifiedBy = user?.Id || payload.ModifiedBy || null;
+                const userId = user?.id || user?.Id;
+                payload.ModifiedBy = (userId && !isNaN(userId)) ? parseInt(userId) : null;
                 payload.ModifiedAt = new Date();
 
                 const updated = await service.update(id, payload, user);
@@ -157,7 +158,11 @@ export function makeController(service) {
                 }
 
                 // Add audit fields
-                payload.ModifiedBy = user?.Id || payload.ModifiedBy || null;
+                // Fix: Ensure ModifiedBy is a valid integer ID. Prioritize user.id (lowercase) which is standard.
+                const validUserId = (user?.id && !isNaN(user.id)) ? parseInt(user.id) : 
+                                    (user?.Id && !isNaN(user.Id)) ? parseInt(user.Id) : null;
+                
+                payload.ModifiedBy = validUserId;
                 payload.ModifiedAt = new Date().toISOString().split('T')[0];
 
                 const updated = await service.update(id, payload, user);

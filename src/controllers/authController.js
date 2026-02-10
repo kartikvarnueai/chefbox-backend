@@ -419,33 +419,41 @@ export async function sendOtp(req, res, next) {
         // Find or Create User
         // Strategy: We upsert user. If they don't exist, we create a skeleton user.
         // If they exist, we just update the OTP.
-        let user = await models.User.findOne({ where: { Phone: normalizedPhone, IsDeleted: false } });
+        // Fix: Check for ANY user (active or deleted) with this phone to handle unique constraints
+        let user = await models.User.unscoped().findOne({ where: { Phone: normalizedPhone } });
 
         // Generate 6-digit OTP
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
         const expires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
-        if (!user) {
-            // Create new partial user
-            // Note: PasswordHash is nullable now, so this is valid.
+        if (user) {
+             // User exists (Active or Deleted) -> Update & Reactivate
+             await user.update({
+                 Otp: otp,
+                 OtpExpires: expires,
+                 IsDeleted: false,
+                 IsActive: true
+             });
+        } else {
+            // User New -> Create
             try {
                 user = await models.User.create({
                     Phone: normalizedPhone,
-                    Name: 'User', // Placeholder
+                    Name: 'Guest User',
                     Email: null,
-                    PasswordHash: null, // No password yet
-                    Role: null, // Default role (null for customer)
+                    PasswordHash: null,
+                    Role: USER_ROLE.CUSTOMER,
                     IsActive: true,
                     PhoneVerified: false,
                     Otp: otp,
                     OtpExpires: expires
                 });
             } catch (createErr) {
-                // Handle unique constraint manually just in case race condition
+                // Double check race condition
                 if (createErr.name === 'SequelizeUniqueConstraintError') {
-                    user = await models.User.findOne({ where: { Phone: normalizedPhone, IsDeleted: false } });
+                    user = await models.User.unscoped().findOne({ where: { Phone: normalizedPhone } });
                     if (user) {
-                        await user.update({ Otp: otp, OtpExpires: expires });
+                         await user.update({ Otp: otp, OtpExpires: expires, IsDeleted: false, IsActive: true });
                     } else {
                         throw createErr;
                     }
@@ -453,13 +461,8 @@ export async function sendOtp(req, res, next) {
                     throw createErr;
                 }
             }
-        } else {
-            // Update existing user
-            await user.update({
-                Otp: otp,
-                OtpExpires: expires
-            });
         }
+
 
         // Mock Sending
         console.log(`[OTP Mock] Sending OTP ${otp} to ${normalizedPhone}`);
