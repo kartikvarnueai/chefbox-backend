@@ -18,7 +18,7 @@ export default (sequelize, DataTypes) => {
         },
         Name: {
             type: DataTypes.STRING(255),
-            allowNull: false,
+            allowNull: true,
             field: 'Cb_User_Name'
         },
         Phone: {
