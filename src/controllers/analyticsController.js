@@ -186,7 +186,7 @@ export async function getCustomerAnalytics(req, res, next) {
         // 5. Tier Distribution
         // Logic: Platinum > 15000, Gold > 10000, Silver > 5000, else Bronze
         const allCustomers = await User.findAll({
-            attributes: ['TotalSpent', 'TierId'],
+            attributes: ['TotalSpent', 'Tier'],
             where: {
                 IsDeleted: false,
                 Role: USER_ROLE.CUSTOMER

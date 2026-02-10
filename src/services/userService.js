@@ -19,24 +19,12 @@ export async function createUser({ Email, Password, Name, Phone, Role, RoleId, c
 
 export async function findUserByEmail(Email) {
     return models.User.findOne({
-        where: { Email },
-        include: [{
-            model: models.AdminRole,
-            as: 'AdminRole',
-            attributes: ['Id', 'Name', 'Permissions'],
-            required: false
-        }]
+        where: { Email }
     });
 }
 
 export async function findUserById(Id) {
     return models.User.findOne({
-        where: { Id },
-        include: [{
-            model: models.AdminRole,
-            as: 'AdminRole',
-            attributes: ['Id', 'Name', 'Permissions'],
-            required: false
-        }]
+        where: { Id }
     });
 }

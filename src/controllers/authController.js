@@ -2,7 +2,7 @@ import { findUserByEmail, createUser } from '../services/userService.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import config from '../config/config.js';
-import { NOTIFICATION_TYPE } from '../utils/constants.js';
+import { NOTIFICATION_TYPE, USER_ROLE } from '../utils/constants.js';
 
 import models from '../models/index.js';
 
@@ -180,6 +180,8 @@ export async function login(req, res, next) {
 export async function register(req, res, next) {
     try {
         const { email, password, name, phone, role } = req.body;
+        // Default to CUSTOMER role if not provided
+        const userRole = role || USER_ROLE.CUSTOMER;
 
         // Validate required fields
         if (!email || !password) {
@@ -203,11 +205,12 @@ export async function register(req, res, next) {
             Email: email,
             Password: password,
             Name: name || null,
-            Phone: phone || null
+            Phone: phone || null,
+            Role: userRole
         });
 
         // Create Customer profile if role is 'customer'
-        // if ((!role || role === 'customer') && user) {
+        // if ((!userRole || userRole === USER_ROLE.CUSTOMER) && user) {
         //     try {
         //         // Note: User model now holds customer data (Tier, etc.)
         //         // await models.Customer.create({
