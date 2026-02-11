@@ -7,36 +7,36 @@ import { internalCreateKOT } from '../controllers/orderController.js';
 
 // Note: Authentication removed for development. Re-enable for production.
 import { authenticateAny } from '../middlewares/authMiddleware.js';
-import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, ORDER_STATUS_MAP, ORDER_TYPE_MAP, PAYMENT_STATUS_MAP, PAYMENT_METHOD_MAP, TABLE_STATUS, TABLE_SECTION_MAP, TABLE_TYPE_MAP, TABLE_STATUS_MAP, ORDER_STATUS_LOG_LABELS, KOT_STATUS, KOT_STATUS_MAP, NOTIFICATION_TYPE, USER_ROLE } from '../utils/constants.js';
+import { ORDER_STATUS, ORDER_TYPE, PAYMENT_STATUS, ORDER_STATUS_MAP, ORDER_TYPE_MAP, PAYMENT_STATUS_MAP, PAYMENT_METHOD_MAP, TABLE_STATUS, TABLE_SECTION_MAP, TABLE_TYPE_MAP, TABLE_STATUS_MAP, ORDER_STATUS_LOG_LABELS, KOT_STATUS, KOT_STATUS_MAP, NOTIFICATION_TYPE, USER_ROLE, MENU_ITEM_STATUS_MAP } from '../utils/constants.js';
 
 // Search Configurations for different models
 const SEARCH_CONFIGS = {
     MenuItem: {
         fields: ['Name', 'Description'],
-        associations: [{ model: 'Category', as: 'MenuCategory', fields: ['Name'] }]
+        associations: [{ model: 'Category', as: 'Category', fields: ['Name'] }]
     },
     User: { fields: ['Name', 'Email', 'Phone'] },
     Employee: { fields: ['Name', 'Email', 'Phone'] },
     Transaction: {
-        fields: ['Reference', 'PaymentMethod', 'StatusText'],
+        fields: ['Id', 'Reference', 'PaymentMethod', 'Status'],
         associations: [{ model: 'Order', as: 'Order', fields: ['OrderNumber'] }]
     },
     Promotion: { fields: ['Title', 'Code'] },
+    AdminRole: { fields: ['Name'] },
     AuditLog: {
         fields: ['Action', 'Description', 'EntityType', 'EntityId'],
         associations: [{ model: 'User', as: 'User', fields: ['Name', 'Email'] }]
     },
     Order: {
-        fields: ['OrderNumber', 'TableNumber', 'StatusText'],
+        fields: ['OrderNumber', 'Type', 'OrderStatus'],
         associations: [
-            { model: 'User', as: 'Customer', fields: ['Name', 'Phone'] }
+            { model: 'User', as: 'Customer', fields: ['Name'] }
         ]
     },
     KOT: {
         fields: ['KOTNumber', 'TableNumber', 'OrderType'],
         associations: [
-            { model: 'Order', as: 'Order', fields: ['OrderNumber', 'CustomerName'] },
-            { model: 'OrderItem', as: 'OrderItems', fields: ['Name', 'Quantity', 'SpecialInstructions'] }
+            { model: 'Order', as: 'Order', fields: ['OrderNumber'] }
         ]
     },
     Table: {
@@ -292,10 +292,19 @@ export function resourceRouter(modelName, options = {}) {
             let statsInclude = [];
             if (query.search && query.search.trim()) {
                 const s = query.search.trim();
-                statsWhere[Op.or] = [
+                const searchFilters = [
                     { OrderNumber: { [Op.iLike]: `%${s}%` } },
-                    { TableNumber: { [Op.iLike]: `%${s}%` } }
+                    { TableNumber: { [Op.iLike]: `%${s}%` } },
+                    models.sequelize.where(models.sequelize.col('Customer.Cb_User_Name'), Op.iLike, `%${s}%`),
+                    models.sequelize.where(models.sequelize.col('Customer.Cb_User_Phone'), Op.iLike, `%${s}%`)
                 ];
+                statsWhere[Op.or] = searchFilters;
+                statsInclude.push({
+                    model: models.User,
+                    as: 'Customer',
+                    attributes: [],
+                    required: false
+                });
             }
 
             const [orderStats, typeStats] = await Promise.all([
@@ -304,14 +313,16 @@ export function resourceRouter(modelName, options = {}) {
                     include: statsInclude,
                     attributes: ['Status', [models.sequelize.fn('COUNT', models.sequelize.col('Order.Cb_Order_Id')), 'count']],
                     group: ['Status'],
-                    raw: true
+                    raw: true,
+                    subQuery: false
                 }),
                 models.Order.findAll({
                     where: statsWhere,
                     include: statsInclude,
                     attributes: ['Type', [models.sequelize.fn('COUNT', models.sequelize.col('Order.Cb_Order_Id')), 'count']],
                     group: ['Type'],
-                    raw: true
+                    raw: true,
+                    subQuery: false
                 })
             ]);
 
@@ -1001,6 +1012,26 @@ export function resourceRouter(modelName, options = {}) {
                 modifiedQuery.BranchIds = { [Op.contains]: [bId] };
             }
 
+            if (modifiedQuery.status) {
+                const term = modifiedQuery.status.toLowerCase();
+                if (term === 'available') modifiedQuery.IsAvailable = true;
+                else if (term === 'unavailable') modifiedQuery.IsAvailable = false;
+                delete modifiedQuery.status;
+            }
+
+            if (modifiedQuery.category) {
+                const category = await models.Category.findOne({
+                    where: { Name: { [Op.iLike]: modifiedQuery.category } },
+                    attributes: ['Id']
+                });
+                if (category) {
+                    modifiedQuery.CategoryId = category.Id;
+                } else {
+                    modifiedQuery.CategoryId = -1;
+                }
+                delete modifiedQuery.category;
+            }
+
             return originalList.call(this, modifiedQuery);
         };
 
@@ -1551,6 +1582,28 @@ export function resourceRouter(modelName, options = {}) {
                 // But crudService might already use Op.in if we pass it correctly.
                 // For Sequelize + Postgres JSONB: { Branches: { [Op.contains]: [bId] } }
                 modifiedQuery.Branches = { [Op.contains]: [bId] };
+            }
+
+            const rolesToLookup = [];
+            if (modifiedQuery.role) rolesToLookup.push(modifiedQuery.role);
+            if (modifiedQuery.Role) rolesToLookup.push(modifiedQuery.Role);
+
+            if (rolesToLookup.length > 0) {
+                const uniqueRoles = [...new Set(rolesToLookup.flat().map(r => String(r).toLowerCase()))];
+                const foundRoles = await models.AdminRole.findAll({
+                    where: { Name: { [Op.iLike]: { [Op.any]: uniqueRoles } } },
+                    attributes: ['Id'],
+                    raw: true
+                });
+
+                if (foundRoles.length > 0) {
+                    modifiedQuery.RoleId = foundRoles.map(r => r.Id);
+                } else {
+                    // Force zero results if roles requested but not found
+                    modifiedQuery.RoleId = -1;
+                }
+                delete modifiedQuery.role;
+                delete modifiedQuery.Role;
             }
 
             return originalList.call(this, modifiedQuery);

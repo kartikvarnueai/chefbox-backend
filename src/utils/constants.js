@@ -143,6 +143,16 @@ export const USER_ROLE = {
     SUPER_ADMIN: 4
 };
 
+export const MENU_ITEM_STATUS = {
+    AVAILABLE: 1,
+    UNAVAILABLE: 0
+};
+
+export const MENU_ITEM_STATUS_MAP = {
+    'available': MENU_ITEM_STATUS.AVAILABLE,
+    'unavailable': MENU_ITEM_STATUS.UNAVAILABLE
+};
+
 export const NOTIFICATION_TYPE = {
     ORDER: 1,
     SYSTEM: 2,

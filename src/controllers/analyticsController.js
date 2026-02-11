@@ -293,7 +293,7 @@ export async function getSalesAnalytics(req, res, next) {
             Order.findAll({
                 attributes: [
                     [col('Branch.Cb_Branch_Name'), 'branch'],
-                    [fn('SUM', col('Amount')), 'revenue'],
+                    [fn('SUM', col('Cb_Order_Amount')), 'revenue'],
                     [fn('COUNT', col('Order.Cb_Order_Id')), 'orders']
                 ],
                 include: [{ model: Branch, attributes: [] }],
@@ -303,7 +303,7 @@ export async function getSalesAnalytics(req, res, next) {
                     Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
                 },
                 group: ['Branch.Cb_Branch_Id', 'Branch.Cb_Branch_Name'],
-                order: [[fn('SUM', col('Amount')), 'DESC']],
+                order: [[fn('SUM', col('Cb_Order_Amount')), 'DESC']],
                 raw: true
             }),
 
@@ -704,10 +704,10 @@ export async function getOrderPricingAnalytics(req, res, next) {
             Order.findOne({
                 attributes: [
                     [fn('COUNT', col('Cb_Order_Id')), 'totalOrders'],
-                    [fn('SUM', col('Amount')), 'totalRevenue'],
-                    [fn('AVG', col('Amount')), 'avgOrderValue'],
-                    [fn('MIN', col('Amount')), 'minOrder'],
-                    [fn('MAX', col('Amount')), 'maxOrder']
+                    [fn('SUM', col('Cb_Order_Amount')), 'totalRevenue'],
+                    [fn('AVG', col('Cb_Order_Amount')), 'avgOrderValue'],
+                    [fn('MIN', col('Cb_Order_Amount')), 'minOrder'],
+                    [fn('MAX', col('Cb_Order_Amount')), 'maxOrder']
                 ],
                 where: whereCurrent,
                 raw: true
@@ -715,8 +715,8 @@ export async function getOrderPricingAnalytics(req, res, next) {
             Order.findOne({
                 attributes: [
                     [fn('COUNT', col('Cb_Order_Id')), 'totalOrders'],
-                    [fn('SUM', col('Amount')), 'totalRevenue'],
-                    [fn('AVG', col('Amount')), 'avgOrderValue']
+                    [fn('SUM', col('Cb_Order_Amount')), 'totalRevenue'],
+                    [fn('AVG', col('Cb_Order_Amount')), 'avgOrderValue']
                 ],
                 where: wherePrevious,
                 raw: true

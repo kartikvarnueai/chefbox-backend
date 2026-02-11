@@ -55,17 +55,26 @@ export const validateMenuItems = async (rows) => {
         resolvedData.IsAvailable = parseBoolean(row['Is Available'] ?? 'Yes');
         resolvedData.IsFeatured = parseBoolean(row['Is Featured'] ?? 'No');
 
-        // 3. Spicy Level
+        // 3. Spicy Level Mapping
         const spicyLevel = row['Spicy Level']?.toString().trim().toLowerCase() || 'none';
-        const validSpicyLevels = ['none', 'mild', 'medium', 'hot', 'extra_hot']; // Fixed extra_hot to match DB Enum likely
-        if (spicyLevel !== 'none' && !validSpicyLevels.includes(spicyLevel.replace(' ', '_'))) {
+        const spicyLevelMap = {
+            'none': 0,
+            'mild': 1,
+            'medium': 2,
+            'hot': 3,
+            'extra hot': 4,
+            'extra_hot': 4
+        };
+        if (spicyLevelMap[spicyLevel] === undefined) {
             errors.push(`Invalid Spicy Level '${spicyLevel}'`);
         }
-        resolvedData.SpicyLevel = spicyLevel.replace(' ', '_'); // Normalize 'Extra Hot' -> 'extra_hot'
+        resolvedData.SpicyLevel = spicyLevelMap[spicyLevel] || 0;
 
-        // 4. Prep Time
-        const prepTime = parseInt(row['Prep Time (mins)'] || row['Prep Time']) || 0;
-        resolvedData.PrepTime = prepTime;
+        // 4. Prep Time Formatting (Mins -> HH:mm:ss)
+        const prepTimeMins = parseInt(row['Prep Time (mins)'] || row['Prep Time']) || 0;
+        const hours = Math.floor(prepTimeMins / 60);
+        const mins = prepTimeMins % 60;
+        resolvedData.PrepTime = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:00`;
 
         // 5. Tags (comma-separated validation handled by model potentially, but here assume array)
         // Model expects JSONB array of strings
@@ -105,6 +114,9 @@ export const validateMenuItems = async (rows) => {
         } else {
             resolvedData.BranchIds = [];
         }
+
+        // 8. Status Mapping
+        resolvedData.Status = 1; // Default to Active (1) for import
 
         if (errors.length > 0) {
             errorRows.push({ rowNumber: rowNum, errors, originalData: row });
@@ -233,8 +245,10 @@ export const validatePromotions = async (rows) => {
         }
         resolvedData.Categories = catNamesResolved;
 
-        // 6. Status
-        resolvedData.IsActive = parseBoolean(row['Is Active *'] || row['Is Active'] || 'Yes');
+        // 6. Status Mapping
+        const promoActive = parseBoolean(row['Is Active *'] || row['Is Active'] || 'Yes');
+        resolvedData.Status = promoActive ? 1 : 0; // Mapping to PROMOTION_STATUS (1=Active, 0=Inactive)
+        resolvedData.IsActive = promoActive; // Legacy/Boolean field
 
         if (errors.length > 0) {
             errorRows.push({ rowNumber: rowNum, errors, originalData: row });
@@ -303,7 +317,7 @@ export const validateCustomers = async (rows) => {
         }
 
         // Fixed Defaults
-        resolvedData.Role = 'customer';
+        resolvedData.Role = 1; // CUSTOMER (Fixed to integer ID from constants)
         resolvedData.IsActive = true;
         // Password logic handled in controller/hooks, but we need a placeholder if model requires it immediately? 
         // We'll handle it in controller or here. Let's set a random temp one here or keep it for controller.
@@ -409,15 +423,25 @@ export const validateEmployees = async (rows) => {
         }
         resolvedData.Branches = branchIds;
 
-        // 7. Status
+        // 7. Status Mapping
         const status = (row['Status'] || row['Status'])?.toString().trim();
         if (status) {
-            const validStatuses = ['Active', 'Inactive', 'On Leave', 'Terminated', 'Pending', 'Submitted'];
-            if (!validStatuses.includes(status)) {
-                errors.push(`Invalid Status '${status}'. Valid: ${validStatuses.join(', ')}`);
+            const statusMap = {
+                'Active': 1,
+                'Inactive': 0,
+                'On Leave': 2,
+                'Terminated': 3,
+                'Pending': 4,
+                'Submitted': 5
+            };
+            if (statusMap[status] === undefined) {
+                const valid = Object.keys(statusMap).join(', ');
+                errors.push(`Invalid Status '${status}'. Valid: ${valid}`);
             } else {
-                resolvedData.Status = status;
+                resolvedData.Status = statusMap[status];
             }
+        } else {
+            resolvedData.Status = 1; // Default to Active
         }
 
         // 8. Others
@@ -484,12 +508,29 @@ export const validateBranches = async (rows) => {
         resolvedData.TableNumber = (row['Table Number'] || row['TableNumber'])?.toString().trim() || null;
         const cap = parseInt(row['Table Capacity'] || row['TableCapacity']);
         resolvedData.TableSeatingCapacity = isNaN(cap) ? null : cap;
-        resolvedData.TableType = (row['Table Type'] || row['TableType'] || row['Selection Type'])?.toString().trim() || 'Standard';
+        // 4. Status & Active Mapping
+        const branchStatus = (row['Status'] || 'Submitted').toString().trim();
+        const branchStatusMap = {
+            'Pending': 1,
+            'Submitted': 2,
+            'Approved': 3,
+            'Rejected': 4
+        };
+        resolvedData.Status = branchStatusMap[branchStatus] || 2; // Default to Submitted
 
-        // 4. Status & Active
-        resolvedData.Status = (row['Status'] || 'Submitted').toString().trim();
         const isActiveStr = (row['Is Active'] || row['IsActive'])?.toString().trim().toLowerCase();
         resolvedData.IsActive = isActiveStr ? (isActiveStr === 'active' || isActiveStr === 'yes' || isActiveStr === 'true') : true;
+
+        // Table Type Mapping
+        const tableType = (row['Table Type'] || row['TableType'] || row['Selection Type'])?.toString().trim();
+        const tableTypeMap = {
+            'Standard': 1,
+            'VIP': 2,
+            'Booth': 3,
+            'Outdoor': 4,
+            'Long': 5
+        };
+        resolvedData.TableType = tableTypeMap[tableType] || 1;
 
         if (errors.length > 0) {
             errorRows.push({ rowNumber: rowNum, errors, originalData: row });

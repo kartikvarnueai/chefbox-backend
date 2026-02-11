@@ -41,6 +41,12 @@ export default (sequelize, DataTypes) => {
             allowNull: true,
             field: 'Cb_AuditLog_IPAddress'
         },
+        Status: {
+            type: DataTypes.STRING(50),
+            allowNull: true,
+            defaultValue: 'Success',
+            field: 'Cb_AuditLog_Status'
+        },
         Timestamp: {
             type: DataTypes.DATE,
             allowNull: false,

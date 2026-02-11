@@ -410,16 +410,19 @@ export async function getAuditStats(req, res, next) {
                 Timestamp: { [Op.gte]: today }
             }
         });
-        const failedActions = 0; // AuditLog status logic might change
+        const failedActions = await AuditLog.count({
+            where: { Status: 'Failed' }
+        });
         const activeUsers = await AuditLog.count({
             distinct: true,
             col: 'Cb_AuditLog_UserId'
         });
 
-        // Activity Overview Breakdown - Group by Action since Status doesn't exist in AuditLog
+        // Activity Overview Breakdown - Group by Status
         const breakdown = await AuditLog.findAll({
-            attributes: ['Action', [models.sequelize.fn('COUNT', models.sequelize.col('Cb_AuditLog_Id')), 'count']],
-            group: ['Action']
+            attributes: ['Status', [models.sequelize.fn('COUNT', models.sequelize.col('Cb_AuditLog_Id')), 'count']],
+            group: ['Status'],
+            raw: true
         });
 
         const stats = {
@@ -427,7 +430,10 @@ export async function getAuditStats(req, res, next) {
             todayEvents,
             failedActions,
             activeUsers,
-            breakdown: [] // Simplified breakdown
+            breakdown: breakdown.map(b => ({
+                status: b.Status,
+                count: parseInt(b.count)
+            }))
         };
 
         res.json({ success: true, data: stats });

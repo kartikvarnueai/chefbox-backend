@@ -1,4 +1,7 @@
 import models from '../models/index.js';
+import * as constants from '../utils/constants.js';
+
+const { Op } = models.Sequelize;
 
 /**
  * Enhanced CRUD Service Factory
@@ -155,6 +158,7 @@ export function makeService(modelName, options = {}) {
                 OldValue: details?.before || null,
                 NewValue: details?.after || details,
                 IPAddress: '0.0.0.0', // Placeholder
+                Status: status,
                 Timestamp: new Date()
             });
         } catch (err) {
@@ -280,12 +284,57 @@ export function makeService(modelName, options = {}) {
                 const searchFields = [];
                 const searchIncludes = []; // Only includes needed for search
 
+                // Helper to get matching ID for a search term from maps
+                const getMappedId = (field, searchTerm) => {
+                    const term = searchTerm.toLowerCase();
+                    const maps = {
+                        'Type': [constants.ORDER_TYPE_MAP],
+                        'OrderType': [constants.ORDER_TYPE_MAP],
+                        'Status': [constants.ORDER_STATUS_MAP, constants.TABLE_STATUS_MAP, constants.KOT_STATUS_MAP, constants.TRANSACTION_STATUS],
+                        'PaymentMethod': [constants.PAYMENT_METHOD_MAP],
+                        'Section': [constants.TABLE_SECTION_MAP]
+                    };
+
+                    const targetMaps = maps[field] || [];
+                    for (const map of targetMaps) {
+                        // Check if it's a direct map object (labels were keys)
+                        const match = Object.keys(map).find(k => k.toLowerCase() === term);
+                        if (match !== undefined) return map[match];
+
+                        // Check if it's a reverse map of constants (values were keys)
+                        const valMatch = Object.values(map).find(v => v === parseInt(term));
+                        if (valMatch !== undefined) return valMatch;
+                    }
+                    return null;
+                };
+
                 // 1. Build Search WHERE Clause from Config
                 // Direct fields
                 if (searchConfig.fields) {
                     searchConfig.fields.forEach(field => {
-                        if (Model.rawAttributes[field]) {
-                            searchFields.push({ [field]: { [Op.iLike]: `%${search}%` } });
+                        const attr = Model.rawAttributes[field];
+                        if (attr) {
+                            // If field is numeric, cast to TEXT for ILIKE and check for mapped IDs
+                            const type = attr.type.constructor.name;
+                            const isNumeric = ['INTEGER', 'DECIMAL', 'DOUBLE', 'FLOAT', 'SMALLINT'].includes(type);
+
+                            if (isNumeric) {
+                                // 1. Cast to TEXT for ILIKE
+                                const dbField = attr.field || field;
+                                searchFields.push(models.sequelize.where(
+                                    models.sequelize.cast(models.sequelize.col(`${Model.name}.${dbField}`), 'TEXT'),
+                                    Op.iLike,
+                                    `%${search}%`
+                                ));
+
+                                // 2. Check for label mapping (e.g., "Dine-in" -> 1)
+                                const mappedId = getMappedId(field, search);
+                                if (mappedId !== null) {
+                                    searchFields.push({ [field]: mappedId });
+                                }
+                            } else {
+                                searchFields.push({ [field]: { [Op.iLike]: `%${search}%` } });
+                            }
                         }
                     });
                 }
@@ -300,19 +349,54 @@ export function makeService(modelName, options = {}) {
                         if (association) {
                             const alias = association.as;
 
-                            // Add fields using $Alias.Field$ syntax
+                            // Add fields using robust mapping to avoid "column does not exist" in count()
                             assoc.fields.forEach(field => {
-                                searchFields.push({ [`$${alias}.${field}$`]: { [Op.iLike]: `%${search}%` } });
+                                const attr = association.target.rawAttributes[field];
+                                const dbField = attr?.field || field;
+                                const type = attr?.type?.constructor?.name;
+                                const isNumeric = ['INTEGER', 'DECIMAL', 'DOUBLE', 'FLOAT', 'SMALLINT'].includes(type);
+
+                                if (isNumeric) {
+                                    // 1. Cast to TEXT for ILIKE
+                                    searchFields.push(models.sequelize.where(
+                                        models.sequelize.cast(models.sequelize.col(`${alias}.${dbField}`), 'TEXT'),
+                                        Op.iLike,
+                                        `%${search}%`
+                                    ));
+
+                                    // 2. Check for label mapping
+                                    const mappedId = getMappedId(field, search);
+                                    if (mappedId !== null) {
+                                        searchFields.push(models.sequelize.where(
+                                            models.sequelize.col(`${alias}.${dbField}`),
+                                            mappedId
+                                        ));
+                                    }
+                                } else {
+                                    searchFields.push(models.sequelize.where(
+                                        models.sequelize.col(`${alias}.${dbField}`),
+                                        Op.iLike,
+                                        `%${search}%`
+                                    ));
+                                }
                             });
 
                             // Add to search includes (deduplicated)
-                            if (!searchIncludes.some(inc => inc.as === alias)) {
+                            let existing = searchIncludes.find(inc => inc.as === alias);
+                            if (!existing) {
                                 searchIncludes.push({
                                     model: association.target,
                                     as: alias,
-                                    attributes: [], // Attributes not needed for ID fetch (unless sorting?)
+                                    attributes: [...assoc.fields], // Force fields for join persistence
                                     required: false, // LEFT JOIN
                                     duplicating: false // Critical: Don't subquery this join
+                                });
+                            } else {
+                                // Add more fields if another config uses same association
+                                assoc.fields.forEach(f => {
+                                    if (!existing.attributes.includes(f)) {
+                                        existing.attributes.push(f);
+                                    }
                                 });
                             }
                         }
