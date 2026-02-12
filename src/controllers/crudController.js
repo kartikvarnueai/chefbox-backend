@@ -82,7 +82,7 @@ export function makeController(service) {
                 payload.CreatedBy = user?.Id || payload.CreatedBy || null;
                 payload.CreatedAt = new Date();
 
-                const created = await service.create(payload, user);
+                const created = await service.create(payload, user, req);
 
                 return sendResponse(res, 201, true, 'Record created successfully', created);
             } catch (err) {
@@ -122,7 +122,7 @@ export function makeController(service) {
                 payload.ModifiedBy = (userId && !isNaN(userId)) ? parseInt(userId) : null;
                 payload.ModifiedAt = new Date();
 
-                const updated = await service.update(id, payload, user);
+                const updated = await service.update(id, payload, user, req);
 
                 return sendResponse(res, 200, true, 'Record updated successfully', updated);
             } catch (err) {
@@ -159,13 +159,13 @@ export function makeController(service) {
 
                 // Add audit fields
                 // Fix: Ensure ModifiedBy is a valid integer ID. Prioritize user.id (lowercase) which is standard.
-                const validUserId = (user?.id && !isNaN(user.id)) ? parseInt(user.id) : 
-                                    (user?.Id && !isNaN(user.Id)) ? parseInt(user.Id) : null;
-                
+                const validUserId = (user?.id && !isNaN(user.id)) ? parseInt(user.id) :
+                    (user?.Id && !isNaN(user.Id)) ? parseInt(user.Id) : null;
+
                 payload.ModifiedBy = validUserId;
                 payload.ModifiedAt = new Date().toISOString().split('T')[0];
 
-                const updated = await service.update(id, payload, user);
+                const updated = await service.update(id, payload, user, req);
 
                 return sendResponse(res, 200, true, 'Record patched successfully', updated);
             } catch (err) {
@@ -189,7 +189,7 @@ export function makeController(service) {
                     return sendError(res, 404, 'Record not found');
                 }
 
-                const result = await service.softDelete(id, user);
+                const result = await service.softDelete(id, user, req);
 
                 return sendResponse(res, 200, true, result.message);
             } catch (err) {
@@ -206,7 +206,7 @@ export function makeController(service) {
             try {
                 const { id } = req.params;
 
-                const result = await service.hardDelete(id);
+                const result = await service.hardDelete(id, user, req);
 
                 if (!result.success) {
                     return sendError(res, 404, result.message);

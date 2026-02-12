@@ -166,6 +166,8 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
         CreatedAt: new Date()
     }, { transaction: t });
 
+    const ORDER_STATUS_PREPARING = 3; // MATCHES utils/constants.js
+
     // Handle items
     if (items && items.length > 0) {
         // Option A: Create new OrderItems for this KOT (Incremental flow)
@@ -220,7 +222,7 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
                 await existingItem.update({
                     KOTId: kot.Id,
                     Quantity: qty,
-                    Status: 1, // Pending
+                    Status: ORDER_STATUS_PREPARING,
                     SpecialInstructions: item.SpecialInstructions || existingItem.SpecialInstructions,
                     // Update price fields in case quantity/addons changed
                     TotalPrice: totalPrice,
@@ -239,7 +241,7 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
                     VariantName: variantName,
                     Addons: addonsData,
                     SpecialInstructions: item.SpecialInstructions || null,
-                    Status: 1,
+                    Status: ORDER_STATUS_PREPARING,
                     CreatedBy: user?.Id || 1,
                     CreatedAt: new Date()
                 }, { transaction: t });
@@ -259,7 +261,8 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
 
     await order.update({
         Subtotal: subtotal,
-        Amount: subtotal + Number(order.Tax || 0) - Number(order.Discount || 0)
+        Amount: subtotal + Number(order.Tax || 0) - Number(order.Discount || 0),
+        Status: ORDER_STATUS_PREPARING
     }, { transaction: t });
 
     // If table is assigned, update table status to 'running'

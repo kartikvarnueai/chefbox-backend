@@ -134,10 +134,20 @@ export const RESERVATION_STATUS = {
 };
 
 export const PROMOTION_STATUS = {
-    INACTIVE: 0,
+    PAUSED: 0,
     ACTIVE: 1,
     EXPIRED: 2,
-    CANCELLED: 3
+    CANCELLED: 3,
+    SCHEDULED: 4
+};
+
+export const PROMOTION_STATUS_MAP = {
+    'paused': PROMOTION_STATUS.PAUSED,
+    'inactive': PROMOTION_STATUS.PAUSED,
+    'active': PROMOTION_STATUS.ACTIVE,
+    'expired': PROMOTION_STATUS.EXPIRED,
+    'cancelled': PROMOTION_STATUS.CANCELLED,
+    'scheduled': PROMOTION_STATUS.SCHEDULED
 };
 
 export const USER_ROLE = {
@@ -259,6 +269,8 @@ export default {
     PAYMENT_STATUS_MAP,
     PAYMENT_METHOD,
     PAYMENT_METHOD_LABELS,
+    PROMOTION_STATUS,
+    PROMOTION_STATUS_MAP,
     KOT_STATUS,
     KOT_STATUS_MAP,
     RESERVATION_STATUS,

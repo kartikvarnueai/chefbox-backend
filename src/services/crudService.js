@@ -127,22 +127,15 @@ export function makeService(modelName, options = {}) {
         return Object.keys(changes).length > 0 ? changes : null;
     };
 
-    const logActivity = async (action, entityId, details, user, status = 'Success') => {
+    const logActivity = async (action, entityId, details, user, status = 'Success', req = null) => {
         // Prevent infinite logging loop
         if (modelName === 'AuditLog') return;
 
         try {
-            // Determine if user is Employee or Customer
-            // We assume if it has RoleId, it's an employee (User had RoleId removed)
-            // Or check model type if available. 
-            // Safer: Check if the user object has 'AdminRole' or 'Preferences' (Employee specific)
-
             let userId = null;
             let employeeId = null;
 
             if (user) {
-                // If the user object has RoleId (and it's not null), it's an Employee.
-                // Customers have Preferences, so using Preferences to check for Employee is incorrect.
                 if (user.RoleId) {
                     employeeId = user.Id;
                 } else {
@@ -150,14 +143,33 @@ export function makeService(modelName, options = {}) {
                 }
             }
 
+            // Capture context from request if provided
+            const ipAddress = req?.ip || req?.headers?.['x-forwarded-for'] || '0.0.0.0';
+            const userAgent = req?.headers?.['user-agent'] || 'Unknown';
+
+            // Structure metadata for the UI
+            const metadata = {
+                before: details?.before ? (details.before.toJSON ? details.before.toJSON() : details.before) : null,
+                after: details?.after ? (details.after.toJSON ? details.after.toJSON() : details.after) :
+                    (details?.toJSON ? details.toJSON() : (details?.before || details?.changes ? null : details)),
+                changes: details?.changes || null,
+                timestamp: new Date()
+            };
+
             await models.AuditLog.create({
                 UserId: userId,
+                EmployeeId: employeeId,
                 Action: action,
+                Description: `${action} ${modelName} #${entityId}`,
+                EntityType: modelName,
+                EntityId: String(entityId),
                 Resource: modelName,
                 ResourceId: String(entityId),
-                OldValue: details?.before || null,
-                NewValue: details?.after || details,
-                IPAddress: '0.0.0.0', // Placeholder
+                OldValue: metadata.before,
+                NewValue: metadata.after,
+                Metadata: metadata,
+                IPAddress: Array.isArray(ipAddress) ? ipAddress[0] : ipAddress,
+                UserAgent: userAgent,
                 Status: status,
                 Timestamp: new Date()
             });
@@ -503,7 +515,7 @@ export function makeService(modelName, options = {}) {
         /**
          * Create a new record
          */
-        async create(payload, user = null) {
+        async create(payload, user = null, req = null) {
             const data = {
                 ...payload,
                 CreatedBy: user?.Id || payload.CreatedBy || null,
@@ -511,14 +523,14 @@ export function makeService(modelName, options = {}) {
                 IsDeleted: false
             };
             const created = await Model.create(data);
-            await logActivity('Create', created.Id, created, user);
+            await logActivity('Create', created.Id, { after: created }, user, 'Success', req);
             return created;
         },
 
         /**
          * Update an existing record
          */
-        async update(id, payload, user = null) {
+        async update(id, payload, user = null, req = null) {
             const data = {
                 ...payload,
                 ModifiedBy: user?.Id || payload.ModifiedBy || null,
@@ -542,7 +554,7 @@ export function makeService(modelName, options = {}) {
                 before: previous,
                 after: updated,
                 changes: diff // The specific changes requested
-            }, user);
+            }, user, 'Success', req);
 
             return updated;
         },
@@ -550,19 +562,20 @@ export function makeService(modelName, options = {}) {
         /**
          * Soft delete a record
          */
-        async softDelete(id, user = null) {
+        async softDelete(id, user = null, req = null) {
             const updateData = {
                 IsDeleted: true,
                 ModifiedBy: user?.Id || null,
                 ModifiedAt: new Date()
             };
 
+            const previous = await Model.findOne({ where: { Id: id } });
             const [updated] = await Model.update(updateData, {
                 where: { Id: id }
             });
 
             if (updated > 0) {
-                await logActivity('Soft Delete', id, { isDeleted: true }, user);
+                await logActivity('Delete', id, { before: previous }, user, 'Success', req);
             }
 
             return {
@@ -574,14 +587,15 @@ export function makeService(modelName, options = {}) {
         /**
          * Hard delete a record (permanent)
          */
-        async hardDelete(id) {
+        async hardDelete(id, user = null, req = null) {
+            const previous = await Model.findOne({ where: { Id: id } });
             const deleted = await Model.destroy({
                 where: { Id: id },
                 force: true
             });
 
             if (deleted > 0) {
-                await logActivity('Hard Delete', id, { permanent: true }, null, 'Success');
+                await logActivity('Permanent Delete', id, { before: previous }, user, 'Success', req);
             }
 
             return {
