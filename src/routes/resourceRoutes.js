@@ -746,6 +746,10 @@ export function resourceRouter(modelName, options = {}) {
                     const { TABLE_STATUS } = await import('../utils/constants.js');
 
                     // Map Order Status (numeric) to Table Status (numeric)
+                    const today = new Date().toISOString().split('T')[0];
+                    const bookingDate = order.BookingDate;
+                    const isToday = !bookingDate || bookingDate === today;
+
                     if (resultingOrderStatus === ORDER_STATUS.BILL_PRINTED) {
                         tableStatusId = TABLE_STATUS.BILL_PRINTED;
                     } else if (resultingOrderStatus === ORDER_STATUS.SERVED) {
@@ -756,7 +760,7 @@ export function resourceRouter(modelName, options = {}) {
                         tableStatusId = TABLE_STATUS.EMPTY;
                     } else if (resultingOrderStatus === ORDER_STATUS.COMPLETED && (resPaymentStatus === 'paid' || resPaymentStatus === 2)) {
                         tableStatusId = TABLE_STATUS.EMPTY;
-                    } else if (resultingOrderStatus === ORDER_STATUS.CONFIRMED) {
+                    } else if (resultingOrderStatus === ORDER_STATUS.CONFIRMED && isToday) {
                         tableStatusId = TABLE_STATUS.BOOKED;
                     }
 
@@ -1332,43 +1336,66 @@ export function resourceRouter(modelName, options = {}) {
 
                 await Promise.all(rows.map(async (tableJson) => {
                     const { ORDER_STATUS } = await import('../utils/constants.js');
-                    // If table is not empty (1 is EMPTY), find the active order
-                    if (tableJson.Status !== 1) {
-                        const activeOrder = await models.Order.findOne({
+                    const targetDate = query.bookingDate || new Date().toISOString().split('T')[0];
+
+                    // Find active order or booking for the target date
+                    const activeOrder = await models.Order.findOne({
+                        where: {
+                            TableId: tableJson.Id,
+                            Status: { [Op.notIn]: [ORDER_STATUS.COMPLETED, ORDER_STATUS.CANCELLED, ORDER_STATUS.DELIVERED] },
+                            [Op.or]: [
+                                { BookingDate: targetDate },
+                                { BookingDate: null } // Current orders often have null BookingDate
+                            ],
+                            IsDeleted: false
+                        },
+                        order: [['Id', 'DESC']],
+                        include: [
+                            { model: models.OrderItem, as: 'OrderItems', required: false },
+                            { model: models.User, as: 'Customer', required: false }
+                        ]
+                    });
+
+                    // If we are looking for a specific future date, override status if booked
+                    if (query.bookingDate && activeOrder) {
+                        tableJson.Status = 2; // BOOKED (TABLE_STATUS)
+                    }
+
+                    // Check for any bookings TODAY later than now (for floor view legend/indicators)
+                    if (!query.bookingDate) {
+                        const today = new Date().toISOString().split('T')[0];
+                        const upcomingCount = await models.Order.count({
                             where: {
                                 TableId: tableJson.Id,
-                                Status: { [Op.notIn]: [ORDER_STATUS.COMPLETED, ORDER_STATUS.CANCELLED, ORDER_STATUS.DELIVERED] },
+                                BookingDate: today,
+                                Status: ORDER_STATUS.CONFIRMED,
                                 IsDeleted: false
-                            },
-                            order: [['Id', 'DESC']],
-                            include: [
-                                { model: models.OrderItem, as: 'OrderItems', required: false },
-                                { model: models.User, as: 'Customer', required: false }
-                            ]
+                            }
                         });
+                        tableJson.upcomingBookedToday = upcomingCount > 0;
+                    }
 
-                        if (activeOrder) {
-                            // Check if any item is ready but not served
-                            const foodReady = await models.KOT.count({
-                                where: {
-                                    OrderId: activeOrder.Id,
-                                    Status: 3 // READY (KOT_STATUS)
-                                }
-                            }) > 0;
+                    if (activeOrder) {
+                        // Check if any item is ready but not served
+                        const foodReady = await models.KOT.count({
+                            where: {
+                                OrderId: activeOrder.Id,
+                                Status: 3 // READY (KOT_STATUS)
+                            }
+                        }) > 0;
 
-                            tableJson.currentOrder = {
-                                orderId: activeOrder.Id,
-                                orderNumber: activeOrder.OrderNumber,
-                                items: activeOrder.OrderItems?.length || 0,
-                                amount: activeOrder.Amount,
-                                time: activeOrder.OrderTime || activeOrder.CreatedAt,
-                                persons: activeOrder.Pax || 2,
-                                customerName: activeOrder.Customer?.Name,
-                                customerPhone: activeOrder.Customer?.Phone,
-                                orderStatus: activeOrder.Status
-                            };
-                            tableJson.foodReady = foodReady;
-                        }
+                        tableJson.currentOrder = {
+                            orderId: activeOrder.Id,
+                            orderNumber: activeOrder.OrderNumber,
+                            items: activeOrder.OrderItems?.length || 0,
+                            amount: activeOrder.Amount,
+                            time: activeOrder.OrderTime || activeOrder.CreatedAt,
+                            persons: activeOrder.Pax || 2,
+                            customerName: activeOrder.Customer?.Name,
+                            customerPhone: activeOrder.Customer?.Phone,
+                            orderStatus: activeOrder.Status
+                        };
+                        tableJson.foodReady = foodReady;
                     }
                 }));
 
