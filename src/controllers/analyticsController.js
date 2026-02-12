@@ -299,7 +299,7 @@ export async function getSalesAnalytics(req, res, next) {
                 include: [{ model: Branch, attributes: [] }],
                 where: {
                     ...branchFilter,
-                    CreatedAt: { [Op.between]: [startStr, endStr] },
+                    CreatedAt: { [Op.between]: [start, end] },
                     Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
                 },
                 group: ['Branch.Cb_Branch_Id', 'Branch.Cb_Branch_Name'],
@@ -434,14 +434,14 @@ export async function getOrderTypeAnalytics(req, res, next) {
 
         const whereCurrent = {
             ...branchFilter,
-            Cb_Order_CreatedAt: { [Op.between]: [start, end] },
-            Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] }
+            CreatedAt: { [Op.between]: [start, end] },
+            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
         };
 
         const wherePrevious = {
             ...branchFilter,
-            Cb_Order_CreatedAt: { [Op.between]: [prevStart, prevEnd] },
-            Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] }
+            CreatedAt: { [Op.between]: [prevStart, prevEnd] },
+            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] }
         };
 
         // Parallel execution of all data requirements
@@ -458,34 +458,34 @@ export async function getOrderTypeAnalytics(req, res, next) {
             Order.findAll({
                 attributes: [
                     ['Cb_Order_Type', 'Type'],
-                    [fn('COUNT', col('Id')), 'count'],
+                    [fn('COUNT', col('Cb_Order_Id')), 'count'],
                     [fn('SUM', col('Cb_Order_Amount')), 'revenue']
                 ],
                 where: whereCurrent,
-                group: ['Cb_Order_Type'],
+                group: [col('Cb_Order_Type')],
                 raw: true
             }),
             // 2. Previous Period Summary (for growth %)
             Order.findAll({
                 attributes: [
                     ['Cb_Order_Type', 'Type'],
-                    [fn('COUNT', col('Id')), 'count'],
+                    [fn('COUNT', col('Cb_Order_Id')), 'count'],
                     [fn('SUM', col('Cb_Order_Amount')), 'revenue']
                 ],
                 where: wherePrevious,
-                group: ['Cb_Order_Type'],
+                group: [col('Cb_Order_Type')],
                 raw: true
             }),
             // 3. Distribution & AOV
             Order.findAll({
                 attributes: [
                     ['Cb_Order_Type', 'Type'],
-                    [fn('COUNT', col('Id')), 'orders'],
+                    [fn('COUNT', col('Cb_Order_Id')), 'orders'],
                     [fn('SUM', col('Cb_Order_Amount')), 'revenue'],
                     [fn('AVG', col('Cb_Order_Amount')), 'aov']
                 ],
                 where: whereCurrent,
-                group: ['Cb_Order_Type'],
+                group: [col('Cb_Order_Type')],
                 raw: true
             }),
             // 4. Peak Hours by Type
@@ -493,10 +493,10 @@ export async function getOrderTypeAnalytics(req, res, next) {
                 attributes: [
                     [fn('EXTRACT', literal('HOUR FROM "Cb_Order_CreatedAt"')), 'hour'],
                     ['Cb_Order_Type', 'Type'],
-                    [fn('COUNT', col('Id')), 'count']
+                    [fn('COUNT', col('Cb_Order_Id')), 'count']
                 ],
                 where: whereCurrent,
-                group: [literal('hour'), 'Cb_Order_Type'],
+                group: [literal('hour'), col('Cb_Order_Type')],
                 order: [[literal('hour'), 'ASC']],
                 raw: true
             }),
@@ -505,11 +505,11 @@ export async function getOrderTypeAnalytics(req, res, next) {
                 attributes: [
                     [fn('date', col('Cb_Order_CreatedAt')), 'date'],
                     ['Cb_Order_Type', 'Type'],
-                    [fn('COUNT', col('Id')), 'orders'],
+                    [fn('COUNT', col('Cb_Order_Id')), 'orders'],
                     [fn('SUM', col('Cb_Order_Amount')), 'revenue']
                 ],
                 where: whereCurrent,
-                group: [fn('date', col('Cb_Order_CreatedAt')), 'Cb_Order_Type'],
+                group: [fn('date', col('Cb_Order_CreatedAt')), col('Cb_Order_Type')],
                 order: [[fn('date', col('Cb_Order_CreatedAt')), 'ASC']],
                 raw: true
             }),
@@ -518,7 +518,7 @@ export async function getOrderTypeAnalytics(req, res, next) {
                 attributes: [
                     [col('Order.Cb_Order_Type'), 'orderType'],
                     [col('MenuItem.Cb_MenuItem_Name'), 'product'],
-                    [fn('COUNT', col('OrderItem.Id')), 'units'],
+                    [fn('COUNT', col('OrderItem.Cb_OrderItem_Id')), 'units'],
                     [fn('SUM', col('OrderItem.Cb_OrderItem_TotalPrice')), 'revenue']
                 ],
                 include: [
@@ -526,7 +526,7 @@ export async function getOrderTypeAnalytics(req, res, next) {
                     { model: MenuItem, attributes: [] }
                 ],
                 group: [col('Order.Cb_Order_Type'), col('MenuItem.Cb_MenuItem_Name')],
-                order: [[fn('COUNT', col('OrderItem.Id')), 'DESC']],
+                order: [[fn('COUNT', col('OrderItem.Cb_OrderItem_Id')), 'DESC']],
                 limit: 15,
                 raw: true
             }),
@@ -535,10 +535,10 @@ export async function getOrderTypeAnalytics(req, res, next) {
                 attributes: [
                     [fn('EXTRACT', literal('DOW FROM "Cb_Order_CreatedAt"')), 'dow'],
                     ['Cb_Order_Type', 'Type'],
-                    [fn('COUNT', col('Id')), 'count']
+                    [fn('COUNT', col('Cb_Order_Id')), 'count']
                 ],
                 where: whereCurrent,
-                group: [literal('dow'), 'Cb_Order_Type'],
+                group: [literal('dow'), col('Cb_Order_Type')],
                 raw: true
             })
         ]);
@@ -565,7 +565,7 @@ export async function getOrderTypeAnalytics(req, res, next) {
             };
 
             stats.forEach(s => {
-                const typeId = typeof s.Type === 'string' ? ORDER_TYPE_MAP[s.Type.toLowerCase()] : s.Type;
+                const typeId = parseInt(s.Type) || (typeof s.Type === 'string' ? ORDER_TYPE_MAP[s.Type.toLowerCase()] : s.Type);
 
                 const key = typeId === ORDER_TYPE.DINE_IN ? 'dineIn' :
                     typeId === ORDER_TYPE.TAKEAWAY ? 'takeaway' :
@@ -627,8 +627,9 @@ export async function getOrderTypeAnalytics(req, res, next) {
         hourlyTrend.forEach(ht => {
             const h = parseInt(ht.hour);
             const type = formatType(ht.Type).toLowerCase().replace('-', '');
-            const key = type === 'dinein' ? 'dineIn' : type;
-            if (hourMap[h]) hourMap[h][key] = parseInt(ht.count);
+            let key = type === 'dinein' ? 'dineIn' : type;
+            if (key === 'online') key = 'delivery'; // Map 'Online' to 'delivery' key
+            if (hourMap[h] && hourMap[h][key] !== undefined) hourMap[h][key] = parseInt(ht.count);
         });
 
         // 5. Daily Trend Formatting
@@ -637,20 +638,26 @@ export async function getOrderTypeAnalytics(req, res, next) {
             const d = dt.date;
             if (!trendMap[d]) trendMap[d] = { date: d, dineIn: 0, takeaway: 0, delivery: 0, dineInRev: 0, takeawayRev: 0, deliveryRev: 0 };
             const type = formatType(dt.Type).toLowerCase().replace('-', '');
-            const key = type === 'dinein' ? 'dineIn' : type;
-            trendMap[d][key] = parseInt(dt.orders);
-            trendMap[d][`${key}Rev`] = parseFloat(dt.revenue || 0);
+            let key = type === 'dinein' ? 'dineIn' : type;
+            if (key === 'online') key = 'delivery';
+            if (trendMap[d]) {
+                trendMap[d][key] = parseInt(dt.orders);
+                trendMap[d][`${key}Rev`] = Math.round(parseFloat(dt.revenue || 0));
+            }
         });
 
         // 7. Day of Week Formatting
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const dowMap = {};
-        days.forEach(d => dowMap[d] = { day: d, dineIn: 0, takeaway: 0, delivery: 0 });
-        dayOfWeekData.forEach(dd => {
-            const d = days[parseInt(dd.dow)];
-            const type = formatType(dd.Type).toLowerCase().replace('-', '');
-            const key = type === 'dinein' ? 'dineIn' : type;
-            if (dowMap[d]) dowMap[d][key] = parseInt(dd.count);
+        days.forEach((day, index) => dowMap[index] = { day, dineIn: 0, takeaway: 0, delivery: 0 });
+        dayOfWeekData.forEach(dow => {
+            const d = dowMap[parseInt(dow.dow)];
+            if (d) {
+                const type = formatType(dow.Type).toLowerCase().replace('-', '');
+                let key = type === 'dinein' ? 'dineIn' : type;
+                if (key === 'online') key = 'delivery';
+                if (d[key] !== undefined) d[key] = parseInt(dow.count);
+            }
         });
 
         res.json({
@@ -688,14 +695,14 @@ export async function getOrderPricingAnalytics(req, res, next) {
         const whereCurrent = {
             ...branchFilter,
             CreatedAt: { [Op.between]: [start, end] },
-            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
+            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
             IsDeleted: false
         };
 
         const wherePrevious = {
             ...branchFilter,
             CreatedAt: { [Op.between]: [prevStart, prevEnd] },
-            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
+            Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
             IsDeleted: false
         };
 
@@ -754,13 +761,13 @@ export async function getOrderPricingAnalytics(req, res, next) {
                 [fn('to_char', col('Cb_Order_CreatedAt'), 'Mon'), 'month'],
                 [fn('to_char', col('Cb_Order_CreatedAt'), 'YYYY-MM'), 'sortKey'],
                 [fn('AVG', col('Cb_Order_Amount')), 'aov'],
-                [fn('COUNT', col('Id')), 'orders']
+                [fn('COUNT', col('Cb_Order_Id')), 'orders']
             ],
             where: {
                 ...branchFilter,
-                Cb_Order_CreatedAt: { [Op.gte]: start12Months },
-                Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
-                Cb_Order_IsDeleted: false
+                Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
+                CreatedAt: { [Op.gte]: start12Months },
+                IsDeleted: false
             },
             group: [fn('to_char', col('Cb_Order_CreatedAt'), 'Mon'), fn('to_char', col('Cb_Order_CreatedAt'), 'YYYY-MM')],
             order: [[fn('to_char', col('Cb_Order_CreatedAt'), 'YYYY-MM'), 'ASC']],
@@ -777,9 +784,9 @@ export async function getOrderPricingAnalytics(req, res, next) {
         // Note: Requires Table association. If TableId is null, these orders are excluded from this specific chart.
         const atvByTypeDataRaw = await Order.findAll({
             attributes: [
-                [col('Table.SeatingCapacity'), 'seating'],
-                [fn('AVG', col('Order.Amount')), 'atv'],
-                [fn('COUNT', col('Order.Id')), 'orders']
+                [col('Table.Cb_Table_SeatingCapacity'), 'seating'],
+                [fn('AVG', col('Order.Cb_Order_Amount')), 'atv'],
+                [fn('COUNT', col('Order.Cb_Order_Id')), 'orders']
             ],
             include: [{
                 model: models.Table,
@@ -790,8 +797,8 @@ export async function getOrderPricingAnalytics(req, res, next) {
                 ...whereCurrent, // Use selected period
                 TableId: { [Op.ne]: null }
             },
-            group: [col('Table.SeatingCapacity')],
-            order: [[col('Table.SeatingCapacity'), 'ASC']],
+            group: [col('Table.Cb_Table_SeatingCapacity')],
+            order: [[col('Table.Cb_Table_SeatingCapacity'), 'ASC']],
             raw: true
         });
 
@@ -816,10 +823,10 @@ export async function getOrderPricingAnalytics(req, res, next) {
             attributes: [
                 ['Cb_Order_Type', 'Type'],
                 [fn('AVG', col('Cb_Order_Amount')), 'avgValue'],
-                [fn('COUNT', col('Id')), 'orders']
+                [fn('COUNT', col('Cb_Order_Id')), 'orders']
             ],
             where: whereCurrent,
-            group: ['Cb_Order_Type'],
+            group: [col('Cb_Order_Type')],
             raw: true
         });
 
@@ -874,7 +881,7 @@ export async function getOrderPricingAnalytics(req, res, next) {
                     WHEN "Cb_Order_Amount" > 500 AND "Cb_Order_Amount" <= 800 THEN '₹501-800'
                     WHEN "Cb_Order_Amount" > 800 AND "Cb_Order_Amount" <= 1200 THEN '₹801-1200'
                     ELSE '₹1200+' END`), 'range'],
-                [fn('COUNT', col('Id')), 'orders']
+                [fn('COUNT', col('Cb_Order_Id')), 'orders']
             ],
             where: whereCurrent,
             group: [literal('range')],
@@ -893,17 +900,17 @@ export async function getOrderPricingAnalytics(req, res, next) {
         const start6Months = new Date(now.getFullYear(), now.getMonth() - 5, 1);
         const revenueComparisonRaw = await Order.findAll({
             attributes: [
-                [fn('to_char', col('Cb_Order_CreatedAt'), 'Mon'), 'month'],
-                [fn('to_char', col('Cb_Order_CreatedAt'), 'YYYY-MM'), 'sortKey'],
+                [fn('to_char', col('CreatedAt'), 'Mon'), 'month'],
+                [fn('to_char', col('CreatedAt'), 'YYYY-MM'), 'sortKey'],
                 [fn('SUM', literal(`CASE WHEN "Cb_Order_Type_Lookup_Id" = ${ORDER_TYPE.DINE_IN} THEN "Cb_Order_Amount" ELSE 0 END`)), 'dineIn'],
                 [fn('SUM', literal(`CASE WHEN "Cb_Order_Type_Lookup_Id" = ${ORDER_TYPE.TAKEAWAY} THEN "Cb_Order_Amount" ELSE 0 END`)), 'takeaway'],
                 [fn('SUM', literal(`CASE WHEN "Cb_Order_Type_Lookup_Id" = ${ORDER_TYPE.DELIVERY} THEN "Cb_Order_Amount" ELSE 0 END`)), 'online']
             ],
             where: {
                 ...branchFilter,
-                Cb_Order_CreatedAt: { [Op.gte]: start6Months },
-                Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED, ORDER_STATUS.FAILED] },
-                Cb_Order_IsDeleted: false
+                CreatedAt: { [Op.gte]: start6Months },
+                Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
+                IsDeleted: false
             },
             group: [fn('to_char', col('Cb_Order_CreatedAt'), 'Mon'), fn('to_char', col('Cb_Order_CreatedAt'), 'YYYY-MM')],
             order: [[fn('to_char', col('Cb_Order_CreatedAt'), 'YYYY-MM'), 'ASC']],
@@ -923,7 +930,10 @@ export async function getOrderPricingAnalytics(req, res, next) {
                 [fn('EXTRACT', literal('HOUR FROM "Cb_Order_CreatedAt"')), 'hour'],
                 [fn('AVG', col('Cb_Order_Amount')), 'avgValue']
             ],
-            where: whereCurrent,
+            where: {
+                ...whereCurrent,
+                IsDeleted: false
+            },
             group: [literal('hour')],
             order: [[literal('hour'), 'ASC']],
             raw: true
@@ -946,10 +956,10 @@ export async function getOrderPricingAnalytics(req, res, next) {
                 COALESCE(m."Cb_MenuItem_Name", 'Other') as category, 
                 SUM(oi."Cb_OrderItem_TotalPrice") as value
             FROM public."Cb_OrderItems" oi
-            JOIN public."Cb_Orders" o ON oi."Cb_OrderItem_OrderId" = o."Id"
-            JOIN public."Cb_MenuItems" m ON oi."Cb_OrderItem_MenuItemId" = m."Id"
+            JOIN public."Cb_Orders" o ON oi."Cb_OrderItem_OrderId" = o."Cb_Order_Id"
+            JOIN public."Cb_MenuItems" m ON oi."Cb_OrderItem_MenuItemId" = m."Cb_MenuItem_Id"
             WHERE o."Cb_Order_IsDeleted" = false 
-              AND o."Cb_Order_Status" NOT IN (:cancelled, :failed)
+              AND o."Cb_Order_Status" NOT IN (:cancelled)
               AND o."Cb_Order_CreatedAt" >= :start 
               AND o."Cb_Order_CreatedAt" <= :end
               AND m."Cb_MenuItem_Name" IS NOT NULL 
@@ -958,7 +968,7 @@ export async function getOrderPricingAnalytics(req, res, next) {
             GROUP BY m."Cb_MenuItem_Name"
             ORDER BY value DESC
         `, {
-            replacements: { start, end, branchId: branchId && branchId !== 'all' ? parseInt(branchId) : null, cancelled: ORDER_STATUS.CANCELLED, failed: ORDER_STATUS.FAILED },
+            replacements: { start, end, branchId: branchId && branchId !== 'all' ? parseInt(branchId) : null, cancelled: ORDER_STATUS.CANCELLED },
             type: models.sequelize.QueryTypes.SELECT
         });
 
@@ -996,7 +1006,7 @@ export async function getEmployeeAnalytics(req, res, next) {
 
         // 1. Total Employees
         const totalEmployees = await Employee.count({
-            where: { Cb_Employee_IsDeleted: false }
+            where: { IsDeleted: false }
         });
 
         // 2. New Employees (Joined in period)
@@ -1132,9 +1142,9 @@ export async function getBranchAnalytics(req, res, next) {
         const { start } = getDateRange(period);
 
         // 1. Summary Stats
-        const totalBranches = await Branch.count({ where: { Cb_Branch_IsDeleted: false } });
-        const activeBranches = await Branch.count({ where: { Cb_Branch_IsDeleted: false, Cb_Branch_IsActive: true } });
-        const totalEmployees = await Employee.count({ where: { Cb_Employee_IsDeleted: false } });
+        const totalBranches = await Branch.count({ where: { IsDeleted: false } });
+        const activeBranches = await Branch.count({ where: { IsDeleted: false, IsActive: true } });
+        const totalEmployees = await Employee.count({ where: { IsDeleted: false } });
 
         // Total Revenue (All time or period? Usually dashboard shows period based, but "Total Revenue" card often implies all time or YTD. 
         // Let's do period based for consistency with other analytics, or maybe just total for the "Total Revenue" card if it labels it as such.
@@ -1142,8 +1152,8 @@ export async function getBranchAnalytics(req, res, next) {
         // Let's respect the period parameter.
         const totalRevenue = await Order.sum('Cb_Order_Amount', {
             where: {
-                Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
-                Cb_Order_CreatedAt: { [Op.gte]: start.toISOString().split('T')[0] }
+                Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
+                CreatedAt: { [Op.gte]: start }
             }
         }) || 0;
 
@@ -1151,7 +1161,7 @@ export async function getBranchAnalytics(req, res, next) {
         // Calculating real occupancy requires checking capacity vs reservations/orders at specific times.
         // For high level dashboard, we can average the "OccupancyRate" if we stored it, or calculate roughly.
         // For now, let's calculate based on (Unique Customers Today / Total Capacity) * 100 as a proxy, or keep the mock randomness slightly grounded.
-        const totalCapacity = await Branch.sum('Cb_Branch_SeatingCapacity', { where: { Cb_Branch_IsDeleted: false } }) || 100;
+        const totalCapacity = await Branch.sum('Cb_Branch_SeatingCapacity', { where: { IsDeleted: false } }) || 100;
         // Mocking slightly for demo purposes as real occupancy is complex
         const avgOccupancy = Math.min(95, Math.round(50 + Math.random() * 40));
 
@@ -1162,12 +1172,12 @@ export async function getBranchAnalytics(req, res, next) {
                 [col('Branch.Id'), 'id'],
                 [col('Branch.Cb_Branch_Name'), 'name'],
                 [fn('SUM', col('Cb_Order_Amount')), 'revenue'],
-                [fn('COUNT', col('Order.Id')), 'orders']
+                [fn('COUNT', col('Cb_Order_Id')), 'orders']
             ],
             include: [{ model: Branch, attributes: [] }],
             where: {
-                Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
-                Cb_Order_CreatedAt: { [Op.gte]: start.toISOString().split('T')[0] }
+                Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
+                CreatedAt: { [Op.gte]: start }
             },
             group: ['Branch.Id', 'Branch.Cb_Branch_Name'],
             order: [[fn('SUM', col('Cb_Order_Amount')), 'DESC']],
@@ -1186,8 +1196,8 @@ export async function getBranchAnalytics(req, res, next) {
 
             const revenue = await Order.sum('Cb_Order_Amount', {
                 where: {
-                    Cb_Order_Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
-                    Cb_Order_CreatedAt: {
+                    Status: { [Op.notIn]: [ORDER_STATUS.CANCELLED] },
+                    CreatedAt: {
                         [Op.gte]: monthStart,
                         [Op.lte]: monthEnd
                     }

@@ -288,13 +288,24 @@ export async function updateProfile(req, res, next) {
     try {
         const { name, email, phone, bio, address, department, branch, role } = req.body;
 
-        // Note: Email and Role updates might be restricted or require re-verification
-        // For now, we allow Name, Phone, and Preferences updates
+        // Note: Phone number updates might need re-verification logic in future.
+        
+        // 1. Check if Email is being updated and is unique
+        if (email && email !== req.user.Email) {
+            const existingUser = await findUserByEmail(email);
+            if (existingUser) {
+                 return res.status(409).json({
+                    success: false,
+                    message: 'Email is already in use by another account'
+                });
+            }
+        }
 
         const preferences = req.user.Preferences || {};
 
         await req.user.update({
             Name: name,
+            Email: email, // Enabled Email Update
             Phone: phone,
             Preferences: {
                 ...preferences,
