@@ -12,7 +12,8 @@ export const ORDER_STATUS = {
     CONFIRMED: 6,
     PENDING: 7,
     SERVED: 8,
-    BILL_PRINTED: 9
+    BILL_PRINTED: 9,
+    OUT_FOR_DELIVERY: 10
 };
 
 export const ORDER_STATUS_MAP = {
@@ -24,7 +25,8 @@ export const ORDER_STATUS_MAP = {
     'delivered': ORDER_STATUS.DELIVERED,
     'cancelled': ORDER_STATUS.CANCELLED,
     'served': ORDER_STATUS.SERVED,
-    'bill-printed': ORDER_STATUS.BILL_PRINTED
+    'bill-printed': ORDER_STATUS.BILL_PRINTED,
+    'out-for-delivery': ORDER_STATUS.OUT_FOR_DELIVERY
 };
 
 export const ORDER_STATUS_LOG_LABELS = {
@@ -34,7 +36,8 @@ export const ORDER_STATUS_LOG_LABELS = {
     [ORDER_STATUS.READY]: 'Ready',
     [ORDER_STATUS.COMPLETED]: 'Completed',
     [ORDER_STATUS.DELIVERED]: 'Completed',
-    [ORDER_STATUS.CANCELLED]: 'Cancelled'
+    [ORDER_STATUS.CANCELLED]: 'Cancelled',
+    [ORDER_STATUS.OUT_FOR_DELIVERY]: 'Out for Delivery'
 };
 
 export const ORDER_TYPE = {
@@ -66,7 +69,8 @@ export const ORDER_STATUS_DISPLAY_LABELS = {
     [ORDER_STATUS.CONFIRMED]: 'Confirmed',
     [ORDER_STATUS.PENDING]: 'Pending',
     [ORDER_STATUS.SERVED]: 'Served',
-    [ORDER_STATUS.BILL_PRINTED]: 'Bill Printed'
+    [ORDER_STATUS.BILL_PRINTED]: 'Bill Printed',
+    [ORDER_STATUS.OUT_FOR_DELIVERY]: 'Out for Delivery'
 };
 
 export const PAYMENT_STATUS = {

@@ -129,7 +129,7 @@ export const addItems = async (req, res, next) => {
 
         await order.update({
             Subtotal: subtotal,
-            Amount: subtotal // Simplified: Amount = Subtotal for now (add Tax if needed)
+            Amount: subtotal + Number(order.Tax || 0) - Number(order.Discount || 0)
         }, { transaction: t });
 
         await t.commit();
@@ -259,7 +259,7 @@ export const internalCreateKOT = async (orderId, items, SpecialNotes, user, tran
 
     await order.update({
         Subtotal: subtotal,
-        Amount: subtotal
+        Amount: subtotal + Number(order.Tax || 0) - Number(order.Discount || 0)
     }, { transaction: t });
 
     // If table is assigned, update table status to 'running'
@@ -366,7 +366,7 @@ export const placeOrder = async (req, res, next) => {
             CreatedAt: new Date(),
             OrderTime: new Date(),
             Type: orderData.Type || 1,
-            Status: ORDER_STATUS.PENDING,
+            Status: orderData.OrderStatus || orderData.Status || ORDER_STATUS.PENDING,
             PaymentStatus: orderData.PaymentStatus || 1,
             ActivityLogs: [initialActivityLog],
             MenuItemIds: menuItemIds
