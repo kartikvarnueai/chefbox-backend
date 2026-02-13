@@ -22,15 +22,17 @@ const SEARCH_CONFIGS = {
         associations: [{ model: 'Order', as: 'Order', fields: ['OrderNumber'] }]
     },
     Promotion: { fields: ['Title', 'Code'] },
+    Coupon: { fields: ['Title', 'Code'] },
     AdminRole: { fields: ['Name'] },
     AuditLog: {
         fields: ['Action', 'Description', 'EntityType', 'EntityId'],
         associations: [{ model: 'User', as: 'User', fields: ['Name', 'Email'] }]
     },
     Order: {
-        fields: ['OrderNumber', 'Type', 'OrderStatus'],
+        fields: ['OrderNumber', 'Type', 'Status', 'TableNumber'],
         associations: [
-            { model: 'User', as: 'Customer', fields: ['Name'] }
+            { model: 'User', as: 'Customer', fields: ['Name', 'Phone'] },
+            { model: 'Branch', as: 'Branch', fields: ['Name'] }
         ]
     },
     KOT: {
@@ -274,12 +276,19 @@ export function resourceRouter(modelName, options = {}) {
                     { OrderNumber: { [Op.iLike]: `%${s}%` } },
                     { TableNumber: { [Op.iLike]: `%${s}%` } },
                     models.sequelize.where(models.sequelize.col('Customer.Cb_User_Name'), Op.iLike, `%${s}%`),
-                    models.sequelize.where(models.sequelize.col('Customer.Cb_User_Phone'), Op.iLike, `%${s}%`)
+                    models.sequelize.where(models.sequelize.col('Customer.Cb_User_Phone'), Op.iLike, `%${s}%`),
+                    models.sequelize.where(models.sequelize.col('Branch.Cb_Branch_Name'), Op.iLike, `%${s}%`)
                 ];
                 statsWhere[Op.or] = searchFilters;
                 statsInclude.push({
                     model: models.User,
                     as: 'Customer',
+                    attributes: [],
+                    required: false
+                });
+                statsInclude.push({
+                    model: models.Branch,
+                    as: 'Branch',
                     attributes: [],
                     required: false
                 });
@@ -561,12 +570,12 @@ export function resourceRouter(modelName, options = {}) {
                     });
                 } catch (e) { console.error('Order notification error', e); }
 
-                // Manual Activity Log
-                await service.logActivity('Create', order.Id, { after: order }, user, 'Success', req);
-
                 return order;
             } catch (err) {
-                await t.rollback();
+                // ✅ FIX: Check if transaction is still active before rollback
+                if (t && !t.finished) {
+                    await t.rollback();
+                }
                 throw err;
             }
         };
@@ -784,13 +793,14 @@ export function resourceRouter(modelName, options = {}) {
 
                 await t.commit();
 
-                // Manual Activity Log
-                const diff = service.getDiff(previous, updated);
-                await service.logActivity('Update', id, { before: previous, after: updated, changes: diff }, user, 'Success', req);
+
 
                 return this.getById(id);
             } catch (err) {
-                await t.rollback();
+                // ✅ FIX: Check if transaction is still active before rollback
+                if (t && !t.finished) {
+                    await t.rollback();
+                }
                 throw err;
             }
         };

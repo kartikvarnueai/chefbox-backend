@@ -49,6 +49,7 @@ models.MenuItem = MenuItemModel(sequelize, DataTypes);
 models.Order = OrderModel(sequelize, DataTypes);
 models.Transaction = TransactionModel(sequelize, DataTypes);
 models.Promotion = PromotionModel(sequelize, DataTypes);
+models.Coupon = models.Promotion;
 models.AuditLog = AuditLogModel(sequelize, DataTypes);
 models.Category = CategoryModel(sequelize, DataTypes);
 models.MenuItemVariant = MenuItemVariantModel(sequelize, DataTypes);
