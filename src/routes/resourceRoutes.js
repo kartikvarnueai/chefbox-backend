@@ -570,12 +570,12 @@ export function resourceRouter(modelName, options = {}) {
                     });
                 } catch (e) { console.error('Order notification error', e); }
 
-                // Manual Activity Log
-                await service.logActivity('Create', order.Id, { after: order }, user, 'Success', req);
-
                 return order;
             } catch (err) {
-                await t.rollback();
+                // ✅ FIX: Check if transaction is still active before rollback
+                if (t && !t.finished) {
+                    await t.rollback();
+                }
                 throw err;
             }
         };
@@ -793,13 +793,14 @@ export function resourceRouter(modelName, options = {}) {
 
                 await t.commit();
 
-                // Manual Activity Log
-                const diff = service.getDiff(previous, updated);
-                await service.logActivity('Update', id, { before: previous, after: updated, changes: diff }, user, 'Success', req);
+
 
                 return this.getById(id);
             } catch (err) {
-                await t.rollback();
+                // ✅ FIX: Check if transaction is still active before rollback
+                if (t && !t.finished) {
+                    await t.rollback();
+                }
                 throw err;
             }
         };
