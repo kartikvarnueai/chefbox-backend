@@ -22,6 +22,7 @@ const SEARCH_CONFIGS = {
         associations: [{ model: 'Order', as: 'Order', fields: ['OrderNumber'] }]
     },
     Promotion: { fields: ['Title', 'Code'] },
+    Coupon: { fields: ['Title', 'Code'] },
     AdminRole: { fields: ['Name'] },
     AuditLog: {
         fields: ['Action', 'Description', 'EntityType', 'EntityId'],
