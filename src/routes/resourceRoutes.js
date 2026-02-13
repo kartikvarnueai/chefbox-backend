@@ -28,9 +28,10 @@ const SEARCH_CONFIGS = {
         associations: [{ model: 'User', as: 'User', fields: ['Name', 'Email'] }]
     },
     Order: {
-        fields: ['OrderNumber', 'Type', 'OrderStatus'],
+        fields: ['OrderNumber', 'Type', 'Status', 'TableNumber'],
         associations: [
-            { model: 'User', as: 'Customer', fields: ['Name'] }
+            { model: 'User', as: 'Customer', fields: ['Name', 'Phone'] },
+            { model: 'Branch', as: 'Branch', fields: ['Name'] }
         ]
     },
     KOT: {
@@ -274,12 +275,19 @@ export function resourceRouter(modelName, options = {}) {
                     { OrderNumber: { [Op.iLike]: `%${s}%` } },
                     { TableNumber: { [Op.iLike]: `%${s}%` } },
                     models.sequelize.where(models.sequelize.col('Customer.Cb_User_Name'), Op.iLike, `%${s}%`),
-                    models.sequelize.where(models.sequelize.col('Customer.Cb_User_Phone'), Op.iLike, `%${s}%`)
+                    models.sequelize.where(models.sequelize.col('Customer.Cb_User_Phone'), Op.iLike, `%${s}%`),
+                    models.sequelize.where(models.sequelize.col('Branch.Cb_Branch_Name'), Op.iLike, `%${s}%`)
                 ];
                 statsWhere[Op.or] = searchFilters;
                 statsInclude.push({
                     model: models.User,
                     as: 'Customer',
+                    attributes: [],
+                    required: false
+                });
+                statsInclude.push({
+                    model: models.Branch,
+                    as: 'Branch',
                     attributes: [],
                     required: false
                 });
