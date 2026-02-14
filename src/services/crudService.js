@@ -179,6 +179,8 @@ export function makeService(modelName, options = {}) {
     };
 
     return {
+        logActivity,
+        getDiff,
         /**
          * List all records with pagination, search, sort, and filter
          * Implements Two-Phase Search strategy for correct pagination with complex lookups
