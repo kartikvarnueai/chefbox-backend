@@ -484,23 +484,31 @@ export const getMyOrders = async (req, res, next) => {
         const limit = parseInt(req.query.limit, 10) > 0 ? parseInt(req.query.limit, 10) : 10;
         const offset = (page - 1) * limit;
 
-        // Fetch Orders where CustomerId = userId (direct reference to Users table)
-        const { count, rows } = await models.Order.findAndCountAll({
+        // 1. Count Total Orders (Simple & Robust)
+        const count = await models.Order.count({
+            where: { CustomerId: userId, IsDeleted: false }
+        });
+
+        // 2. Fetch Orders for the current page
+        const rows = await models.Order.findAll({
             where: { CustomerId: userId, IsDeleted: false },
             include: [
                 {
                     model: models.OrderItem,
                     as: 'OrderItems',
-                    required: false, // Left Join
-                    include: [{ model: models.MenuItem, as: 'MenuItem' }]
+                    required: false,
+                    include: [{ 
+                        model: models.MenuItem, 
+                        as: 'MenuItem',
+                        required: false 
+                    }]
                 },
                 { model: models.Branch, as: 'Branch', required: false },
-                { model: models.User, as: 'Customer', required: false } // CustomerId now references Users table
+                { model: models.User, as: 'Customer', required: false }
             ],
             order: [['CreatedAt', 'DESC']],
             limit: limit,
-            offset: offset,
-            distinct: true // Important for correct count with associations
+            offset: offset
         });
 
         return res.json({
