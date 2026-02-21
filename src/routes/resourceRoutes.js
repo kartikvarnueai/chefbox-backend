@@ -1178,15 +1178,46 @@ export function resourceRouter(modelName, options = {}) {
         service.create = async function (payload, user, req) {
             const t = await models.sequelize.transaction();
             try {
-                // ... (existing logic)
+                // Extract tables if provided
+                const tables = payload.Tables || [];
+                const branchData = { ...payload };
+                delete branchData.Tables;
+
+                // Handle Opening/Closing Time formatting (remove AM/PM for DB compatibility)
+                const formatTimeForDb = (timeStr) => {
+                    if (!timeStr || typeof timeStr !== 'string') return timeStr;
+                    const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+                    if (!match) return timeStr;
+                    let hours = parseInt(match[1]);
+                    const minutes = match[2];
+                    const period = match[3].toUpperCase();
+                    if (period === 'PM' && hours !== 12) hours += 12;
+                    if (period === 'AM' && hours === 12) hours = 0;
+                    return `${String(hours).padStart(2, '0')}:${minutes}:00`;
+                };
+
+                branchData.OpeningTime = formatTimeForDb(branchData.OpeningTime);
+                branchData.ClosingTime = formatTimeForDb(branchData.ClosingTime);
+
                 const branch = await models.Branch.create({
-                    ...payload,
+                    ...branchData,
                     CreatedBy: user?.Id || -1,
                     CreatedAt: new Date(),
                     IsDeleted: false
                 }, { transaction: t });
 
-                // ... (tables logic)
+                // Create tables if provided
+                if (tables && tables.length > 0) {
+                    const tablesData = tables.map(table => ({
+                        ...table,
+                        BranchId: branch.Id,
+                        CreatedBy: user?.Id || -1,
+                        CreatedAt: new Date(),
+                        IsActive: table.IsActive ?? true,
+                        IsDeleted: false
+                    }));
+                    await models.Table.bulkCreate(tablesData, { transaction: t });
+                }
 
                 await t.commit();
 
@@ -1195,27 +1226,66 @@ export function resourceRouter(modelName, options = {}) {
 
                 return this.getById(branch.Id);
             } catch (err) {
-                await t.rollback();
+                if (t && !t.finished) await t.rollback();
                 throw err;
             }
         };
 
         service.update = async function (id, payload, user, req) {
             const t = await models.sequelize.transaction();
-            // ... (existing constants)
-
             try {
                 // Get state before update for audit
                 const previous = await models.Branch.findByPk(id, { transaction: t });
+                if (!previous) throw new Error('Branch not found');
 
-                // ... (existing logic)
+                // Extract tables if provided for sync
+                const incomingTables = payload.Tables;
+                const branchData = { ...payload };
+                delete branchData.Tables;
+
+                // Handle Opening/Closing Time formatting
+                const formatTimeForDb = (timeStr) => {
+                    if (!timeStr || typeof timeStr !== 'string') return timeStr;
+                    const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+                    if (!match) return timeStr;
+                    let hours = parseInt(match[1]);
+                    const minutes = match[2];
+                    const period = match[3].toUpperCase();
+                    if (period === 'PM' && hours !== 12) hours += 12;
+                    if (period === 'AM' && hours === 12) hours = 0;
+                    return `${String(hours).padStart(2, '0')}:${minutes}:00`;
+                };
+
+                branchData.OpeningTime = formatTimeForDb(branchData.OpeningTime);
+                branchData.ClosingTime = formatTimeForDb(branchData.ClosingTime);
+
                 await models.Branch.update({
-                    ...payload,
+                    ...branchData,
                     ModifiedBy: user?.Id || -1,
-                    Modified: new Date()
+                    ModifiedAt: new Date()
                 }, { where: { Id: id }, transaction: t });
 
-                // ... (tables sync logic)
+                // Sync Tables if provided
+                if (incomingTables) {
+                    for (const table of incomingTables) {
+                        if (table.isNew) {
+                            delete table.isNew;
+                            await models.Table.create({
+                                ...table,
+                                BranchId: id,
+                                CreatedBy: user?.Id || -1,
+                                CreatedAt: new Date(),
+                                IsActive: table.IsActive ?? true
+                            }, { transaction: t });
+                        } else if (table.id) {
+                            await models.Table.update({
+                                ...table,
+                                ModifiedBy: user?.Id || -1,
+                                ModifiedAt: new Date()
+                            }, { where: { Id: table.id }, transaction: t });
+                        }
+                    }
+                }
 
                 const updated = await models.Branch.findByPk(id, { transaction: t });
                 await t.commit();
@@ -1226,7 +1296,7 @@ export function resourceRouter(modelName, options = {}) {
 
                 return this.getById(id);
             } catch (err) {
-                await t.rollback();
+                if (t && !t.finished) await t.rollback();
                 throw err;
             }
         };

@@ -47,6 +47,21 @@ export default (sequelize, DataTypes) => {
             allowNull: true,
             field: 'Cb_Transaction_Reference'
         },
+        RP_OrderId: {
+            type: DataTypes.STRING(255),
+            allowNull: true,
+            field: 'Cb_Transaction_RP_OrderId'
+        },
+        RP_PaymentId: {
+            type: DataTypes.STRING(255),
+            allowNull: true,
+            field: 'Cb_Transaction_RP_PaymentId'
+        },
+        RP_Signature: {
+            type: DataTypes.STRING(255),
+            allowNull: true,
+            field: 'Cb_Transaction_RP_Signature'
+        },
         Status: {
             type: DataTypes.INTEGER, // References Transaction_status registry
             allowNull: true,

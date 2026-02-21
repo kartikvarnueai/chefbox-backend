@@ -268,14 +268,21 @@ export async function getProfile(req, res, next) {
         const user = req.user.toJSON();
         delete user.PasswordHash;
 
-        // Flatten Preferences
-        const { bio, address, department, branch } = user.Preferences || {};
+        // Flatten Preferences (Robust parsing)
+        let preferences = user.Preferences || {};
+        if (typeof preferences === 'string') {
+            try { preferences = JSON.parse(preferences); } catch (e) { preferences = {}; }
+        }
+
+        const { bio, address: prefAddress, department, branch, dateOfBirth, gender } = preferences;
         const profile = {
             ...user,
             bio,
-            address,
+            address: prefAddress || user.Address,
             department,
-            branch
+            branch,
+            dateOfBirth,
+            gender
         };
 
         res.json({ success: true, data: profile });
@@ -286,33 +293,40 @@ export async function getProfile(req, res, next) {
 
 export async function updateProfile(req, res, next) {
     try {
-        const { name, email, phone, bio, address, department, branch, role } = req.body;
+        console.log('[updateProfile] Request Body:', req.body);
+        const { name, email, phone, bio, address, department, branch, dateOfBirth, gender } = req.body;
 
         // Note: Phone number updates might need re-verification logic in future.
-        
+
         // 1. Check if Email is being updated and is unique
         if (email && email !== req.user.Email) {
             const existingUser = await findUserByEmail(email);
             if (existingUser) {
-                 return res.status(409).json({
+                return res.status(409).json({
                     success: false,
                     message: 'Email is already in use by another account'
                 });
             }
         }
 
-        const preferences = req.user.Preferences || {};
+        let preferences = req.user.Preferences || {};
+        if (typeof preferences === 'string') {
+            try { preferences = JSON.parse(preferences); } catch (e) { preferences = {}; }
+        }
 
         await req.user.update({
             Name: name,
             Email: email, // Enabled Email Update
             Phone: phone,
+            Address: address, // Set top-level Address
             Preferences: {
                 ...preferences,
                 bio,
                 address,
                 department,
-                branch
+                branch,
+                dateOfBirth,
+                gender
             },
             ModifiedAt: new Date()
         });
@@ -321,11 +335,23 @@ export async function updateProfile(req, res, next) {
         delete user.PasswordHash;
 
         // Flatten for response
-        const { bio: b, address: a, department: d, branch: br } = user.Preferences || {};
+        let updatedPrefs = user.Preferences || {};
+        if (typeof updatedPrefs === 'string') {
+            try { updatedPrefs = JSON.parse(updatedPrefs); } catch (e) { updatedPrefs = {}; }
+        }
+        const { bio: b, address: a, department: d, branch: br, dateOfBirth: dob, gender: g } = updatedPrefs;
 
         res.json({
             success: true,
-            data: { ...user, bio: b, address: a, department: d, branch: br },
+            data: {
+                ...user,
+                bio: b,
+                address: a || user.Address,
+                department: d,
+                branch: br,
+                dateOfBirth: dob,
+                gender: g
+            },
             message: 'Profile updated successfully'
         });
 
@@ -438,13 +464,13 @@ export async function sendOtp(req, res, next) {
         const expires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
         if (user) {
-             // User exists (Active or Deleted) -> Update & Reactivate
-             await user.update({
-                 Otp: otp,
-                 OtpExpires: expires,
-                 IsDeleted: false,
-                 IsActive: true
-             });
+            // User exists (Active or Deleted) -> Update & Reactivate
+            await user.update({
+                Otp: otp,
+                OtpExpires: expires,
+                IsDeleted: false,
+                IsActive: true
+            });
         } else {
             // User New -> Create
             try {
@@ -464,7 +490,7 @@ export async function sendOtp(req, res, next) {
                 if (createErr.name === 'SequelizeUniqueConstraintError') {
                     user = await models.User.unscoped().findOne({ where: { Phone: normalizedPhone } });
                     if (user) {
-                         await user.update({ Otp: otp, OtpExpires: expires, IsDeleted: false, IsActive: true });
+                        await user.update({ Otp: otp, OtpExpires: expires, IsDeleted: false, IsActive: true });
                     } else {
                         throw createErr;
                     }
@@ -575,5 +601,69 @@ export async function uploadProfileImage(req, res, next) {
 
     } catch (err) {
         next(err);
+    }
+}
+import { OAuth2Client } from 'google-auth-library';
+const client = new OAuth2Client(config.googleOptions?.webClientId || '221997428186-s9578k5j99hn14mvb7pcbf8el7gr3qh4.apps.googleusercontent.com');
+
+export async function googleAuth(req, res, next) {
+    try {
+        const { idToken } = req.body;
+        if (!idToken) {
+            return res.status(400).json({ message: 'Missing ID token' });
+        }
+
+        const ticket = await client.verifyIdToken({
+            idToken,
+            audience: [
+                '221997428186-s9578k5j99hn14mvb7pcbf8el7gr3qh4.apps.googleusercontent.com',
+                '221997428186-pbtk4m64q62s4nnr94k20ft036it3cvq.apps.googleusercontent.com',
+                '221997428186-8lsq4edss43msabq1f1es0hgs8tq2f1k.apps.googleusercontent.com'
+            ],
+        });
+        const payload = ticket.getPayload();
+        const email = payload.email;
+        const name = payload.name;
+        // Optionally map a generated phone or wait for user to input later, but schema requires it in some places. Let's use string 'GOOGLE_LOGIN_' + some uuid initially if needed. Actually, phone might not be strictly unique if NULL. Let's check DB constraints. Let's assume Phone might be needed.
+        let user = await models.User.findOne({ where: { Email: email, IsDeleted: false } });
+
+        if (!user) {
+            // New user registration flow
+            user = await models.User.create({
+                Email: email,
+                Name: name,
+                Phone: 'GOOGLE_' + Date.now().toString().slice(-8), // Temp placeholder for non-null constraints
+                Role: USER_ROLE.CUSTOMER, // role 1
+                PasswordHash: 'GOOGLE_SSO',
+                Status: 1
+            });
+        }
+
+        const jwtPayload = {
+            id: user.Id,
+            email: user.Email,
+            role: user.Role,
+            type: 'user'
+        };
+
+        const token = jwt.sign(jwtPayload, config.jwt.secret, { expiresIn: config.jwt.expiresIn || '7d' });
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                user: {
+                    id: user.Id,
+                    email: user.Email,
+                    name: user.Name,
+                    phone: user.Phone,
+                    role: user.Role,
+                },
+                token
+            }
+        });
+
+    } catch (error) {
+        console.error('Google Auth Error:', error);
+        return res.status(500).json({ message: 'Google authentication failed' });
     }
 }

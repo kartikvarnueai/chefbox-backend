@@ -58,7 +58,7 @@ function calcChange(current, previous) {
  */
 export async function getSummary(req, res, next) {
     try {
-        const { branchId, startDate, endDate, period } = req.query;
+        const { branchId, startDate, endDate, period, categoryId, paymentMethod } = req.query;
 
         // 1. Input Validation
         const replacements = {};
@@ -70,6 +70,22 @@ export async function getSummary(req, res, next) {
                 return res.status(400).json({ success: false, message: 'Invalid Branch ID' });
             }
             replacements.branchId = parsedBranchId;
+        }
+
+        // Validate Category ID
+        if (categoryId) {
+            const parsedCategoryId = parseInt(categoryId);
+            if (!isNaN(parsedCategoryId)) {
+                replacements.categoryId = parsedCategoryId;
+            }
+        }
+
+        // Validate Payment Method
+        if (paymentMethod) {
+            const parsedPaymentMethod = parseInt(paymentMethod);
+            if (!isNaN(parsedPaymentMethod)) {
+                replacements.paymentMethod = parsedPaymentMethod;
+            }
         }
 
         // 2. Determine Date Range
@@ -138,9 +154,14 @@ export async function getSummary(req, res, next) {
             }
         }
 
-        // Branch Where Clause Helper
+        // Where Clause Helpers
         const branchWhere = branchId ? 'AND "Cb_Order_BranchId" = :branchId' : '';
+        const payWhere = paymentMethod ? 'AND "Cb_Order_PaymentMethod" = :paymentMethod' : '';
+        const catJoin = categoryId ? 'JOIN public."Cb_OrderItems" coi ON o."Cb_Order_Id" = coi."Cb_OrderItem_OrderId" JOIN public."Cb_MenuItems" cmi ON coi."Cb_OrderItem_MenuItemId" = cmi."Cb_MenuItem_Id"' : '';
+        const catWhere = categoryId ? 'AND cmi."Cb_MenuItem_CategoryId" = :categoryId' : '';
+
         const branchFilterObj = branchId ? { BranchId: parseInt(branchId) } : {};
+        if (paymentMethod) branchFilterObj.PaymentMethod = parseInt(paymentMethod);
 
         // 4. Data Fetching (Parallel)
         const [
@@ -156,32 +177,47 @@ export async function getSummary(req, res, next) {
                     (SELECT COUNT("Cb_Branch_Id") FROM master."Cb_Branches" WHERE "Cb_Branch_IsDeleted" = false) as "totalBranches",
                     (SELECT COUNT("Cb_Branch_Id") FROM master."Cb_Branches" WHERE "Cb_Branch_IsDeleted" = false AND "Cb_Branch_IsActive" = true) as "activeBranches",
                     
-                    (SELECT COUNT("Cb_Order_Id") FROM public."Cb_Orders" 
-                     WHERE "Cb_Order_IsDeleted" = false 
-                     AND "Cb_Order_Status" IN (:preparing, :ready) 
-                     ${branchWhere}) as "activeOrders",
+                    (SELECT COUNT(DISTINCT o."Cb_Order_Id") FROM public."Cb_Orders" o
+                     ${catJoin}
+                     WHERE o."Cb_Order_IsDeleted" = false 
+                     AND o."Cb_Order_Status" IN (:preparing, :ready) 
+                     ${branchWhere} 
+                     ${payWhere}
+                     ${catWhere}) as "activeOrders",
                     
-                    (SELECT COUNT("Cb_Order_Id") FROM public."Cb_Orders" 
-                     WHERE "Cb_Order_IsDeleted" = false 
-                     AND "Cb_Order_CreatedAt" >= :currentStart AND "Cb_Order_CreatedAt" <= :currentEnd 
-                     ${branchWhere}) as "currentOrders",
+                    (SELECT COUNT(DISTINCT o."Cb_Order_Id") FROM public."Cb_Orders" o
+                     ${catJoin}
+                     WHERE o."Cb_Order_IsDeleted" = false 
+                     AND o."Cb_Order_CreatedAt" >= :currentStart AND o."Cb_Order_CreatedAt" <= :currentEnd 
+                     ${branchWhere}
+                     ${payWhere}
+                     ${catWhere}) as "currentOrders",
                      
-                    (SELECT COALESCE(SUM("Cb_Order_Amount"), 0) FROM public."Cb_Orders" 
-                     WHERE "Cb_Order_IsDeleted" = false 
-                     AND "Cb_Order_CreatedAt" >= :currentStart AND "Cb_Order_CreatedAt" <= :currentEnd 
-                     AND "Cb_Order_Status" != :cancelled 
-                     ${branchWhere}) as "currentRevenue",
- 
-                    (SELECT COUNT("Cb_Order_Id") FROM public."Cb_Orders" 
-                     WHERE "Cb_Order_IsDeleted" = false 
-                     AND "Cb_Order_CreatedAt" >= :previousStart AND "Cb_Order_CreatedAt" <= :previousEnd 
-                     ${branchWhere}) as "previousOrders",
+                    (SELECT COALESCE(SUM(o."Cb_Order_Amount"), 0) FROM public."Cb_Orders" o
+                     ${catJoin}
+                     WHERE o."Cb_Order_IsDeleted" = false 
+                     AND o."Cb_Order_CreatedAt" >= :currentStart AND o."Cb_Order_CreatedAt" <= :currentEnd 
+                     AND o."Cb_Order_Status" != :cancelled 
+                     ${branchWhere}
+                     ${payWhere}
+                     ${catWhere}) as "currentRevenue",
+  
+                    (SELECT COUNT(DISTINCT o."Cb_Order_Id") FROM public."Cb_Orders" o
+                     ${catJoin}
+                     WHERE o."Cb_Order_IsDeleted" = false 
+                     AND o."Cb_Order_CreatedAt" >= :previousStart AND o."Cb_Order_CreatedAt" <= :previousEnd 
+                     ${branchWhere}
+                     ${payWhere}
+                     ${catWhere}) as "previousOrders",
                      
-                    (SELECT COALESCE(SUM("Cb_Order_Amount"), 0) FROM public."Cb_Orders" 
-                     WHERE "Cb_Order_IsDeleted" = false 
-                     AND "Cb_Order_CreatedAt" >= :previousStart AND "Cb_Order_CreatedAt" <= :previousEnd 
-                     AND "Cb_Order_Status" != :cancelled 
-                     ${branchWhere}) as "previousRevenue"
+                    (SELECT COALESCE(SUM(o."Cb_Order_Amount"), 0) FROM public."Cb_Orders" o
+                     ${catJoin}
+                     WHERE o."Cb_Order_IsDeleted" = false 
+                     AND o."Cb_Order_CreatedAt" >= :previousStart AND o."Cb_Order_CreatedAt" <= :previousEnd 
+                     AND o."Cb_Order_Status" != :cancelled 
+                     ${branchWhere}
+                     ${payWhere}
+                     ${catWhere}) as "previousRevenue"
             `, {
                 replacements: {
                     ...replacements,
@@ -223,6 +259,8 @@ export async function getSummary(req, res, next) {
                 WHERE o."Cb_Order_IsDeleted" = false 
                 AND o."Cb_Order_CreatedAt" >= :currentStart AND o."Cb_Order_CreatedAt" <= :currentEnd
                 ${branchWhere}
+                ${payWhere}
+                ${categoryId ? 'AND mi."Cb_MenuItem_CategoryId" = :categoryId' : ''}
                 GROUP BY mi."Cb_MenuItem_Id", mi."Cb_MenuItem_Name"
                 ORDER BY revenue DESC LIMIT 6
             `, {
@@ -233,14 +271,17 @@ export async function getSummary(req, res, next) {
             // Round-trip 5: Sales Trends
             models.sequelize.query(`
                 SELECT 
-                    date_trunc('${useDailyTrend ? 'day' : 'month'}', "Cb_Order_CreatedAt"::timestamp) as period,
-                    SUM(CASE WHEN "Cb_Order_Status" != :cancelled THEN "Cb_Order_Amount" ELSE 0 END) as revenue,
-                    COUNT("Cb_Order_Id") as orders
-                FROM public."Cb_Orders"
-                WHERE "Cb_Order_IsDeleted" = false 
+                    date_trunc('${useDailyTrend ? 'day' : 'month'}', o."Cb_Order_CreatedAt"::timestamp) as period,
+                    SUM(CASE WHEN o."Cb_Order_Status" != :cancelled THEN o."Cb_Order_Amount" ELSE 0 END) as revenue,
+                    COUNT(DISTINCT o."Cb_Order_Id") as orders
+                FROM public."Cb_Orders" o
+                ${catJoin}
+                WHERE o."Cb_Order_IsDeleted" = false 
                 ${branchWhere}
-                AND "Cb_Order_CreatedAt" >= :trendStart
-                AND "Cb_Order_CreatedAt" <= :trendEnd
+                ${payWhere}
+                ${catWhere}
+                AND o."Cb_Order_CreatedAt" >= :trendStart
+                AND o."Cb_Order_CreatedAt" <= :trendEnd
                 GROUP BY period
                 ORDER BY period ASC
             `, {

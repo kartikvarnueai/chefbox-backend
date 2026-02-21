@@ -190,6 +190,11 @@ export default (sequelize, DataTypes) => {
             defaultValue: DataTypes.NOW,
             field: 'Cb_Order_ModifiedAt'
         },
+        RP_OrderId: {
+            type: DataTypes.STRING(255),
+            allowNull: true,
+            field: 'Cb_Order_RP_OrderId'
+        },
         IsDeleted: {
             type: DataTypes.BOOLEAN,
             allowNull: false,
